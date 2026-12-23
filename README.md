@@ -7,6 +7,7 @@
 [![Phase](https://img.shields.io/badge/phase-MVP_v2.0_18+-0f766e.svg)](docs/prd/mvp-v2-gapyear.md)
 [![Stack](https://img.shields.io/badge/stack-Next.js_%7C_TypeScript_%7C_PostgreSQL-111827.svg)](docs/architecture/system-overview.md)
 [![Compliance](https://img.shields.io/badge/compliance-UU_PDP_%7C_CC_BY_4.0-475569.svg)](docs/reference/compliance-and-ethics.md)
+[![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-0f766e.svg)](LICENSE)
 
 Petarah helps gap-year graduates (`SMA/MA/SMK/Paket C`) and undecided early-year students choose **3–5 resilient university major and vocational pathways**—not by a single static personality quiz or black-box AI prompt, but by combining **five validated measurement layers**, deterministic transparent scoring (**Weighted MCDA**), **SNPMB 2027 admissions eligibility checks**, **human-shield AI resilience (P1–P4)**, and concrete **Reality-Test actions**.
 
@@ -163,6 +164,6 @@ Full specs follow the **Diataxis** structure — start at [docs/index.md](docs/i
 
 ## License & Data Attribution
 
-- **Source Code License:** Proprietary / All Rights Reserved (internal project; no open-source license assigned yet).
+- **Source Code License:** **GNU Affero General Public License v3.0 (`AGPL-3.0-only`)** — Copyright (C) 2026 Ahmad Nawawi. See [LICENSE](LICENSE) for full terms. Third-party occupational datasets below remain under their respective licenses (`CC BY 4.0`).
 - **Occupational Data Attribution (Required):** Petarah incorporates occupational taxonomy data derived from **O\*NET** (*U.S. Department of Labor, Employment and Training Administration, USDOL/ETA*) and **ESCO** (*European Commission*), used under **Creative Commons Attribution 4.0 International (CC BY 4.0)**. Public UI pages and exported PDFs must display this attribution.
 - **Indonesian Public References:** BPS Sakernas, Kemnaker *Critical Occupation List* & Peta Okupasi Nasional, Kemdiktisaintek Open Data (`data.kemdiktisaintek.go.id`), and SNPMB official eligibility rules.
