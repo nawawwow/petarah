@@ -16,8 +16,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - REST API reference and OpenAPI 3.1.0 specification covering 20 `/api/v1` endpoints, including login/logout, portfolio fetch, bookmark toggle (`is_saved`), Reality-Test updates, and RFC 9457 Problem Details errors.
 - Brand identity specification (`docs/reference/brand-identity.md`) locking **Petarah** (*"Peta arah menuju masa depan."*), root `DESIGN.md` (`@google/design.md` `alpha`, audited 100/100), WCAG 2.1 AA/AAA design tokens (W3C DTCG, CSS/Tailwind v4, Tailwind v3 preset) under `public/brand/tokens/`, and 12 vector SVG assets (logos, icons, and 1200x630 OpenGraph card) under `public/brand/`.
 - Repository `.gitignore` protecting environment secrets, build outputs, dependencies, and test artifacts while tracking `.env.example`.
+- GNU Affero General Public License v3.0 (`LICENSE`).
 
 ### Changed
+
+- Updated `README.md` source code licensing from proprietary placeholder to **GNU AGPLv3 (`AGPL-3.0-only`)**, keeping `O*NET`/`ESCO` data under `CC BY 4.0`.
 
 - Standardized API route prefix references to `/api/v1/*` across `AGENTS.md`, PRD, and system architecture docs.
 - Aligned `data-schema.md` ER diagram and tables with inline `assessment_sessions` JSON columns, `recommendation_sets.is_hidden` (`UU PDP Pasal 10`), and `recommendation_items.portfolio_note` (`LONG_TAIL` fallback).
