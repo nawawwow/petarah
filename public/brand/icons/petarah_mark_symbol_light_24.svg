@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" role="img" aria-label="Petarah compass symbol (light)">
+  <g transform="rotate(0 12.00 12.00)">
+    <path d="M 14.32 2.69 A 9.60 9.60 0 0 1 20.77 8.10" stroke="#0F766E" stroke-width="2.00" stroke-linecap="round" fill="none" />
+    <path d="M 21.58 11.33 A 9.60 9.60 0 0 1 18.42 19.13" stroke="#0F766E" stroke-width="2.00" stroke-linecap="round" fill="none" />
+    <path d="M 15.60 20.90 A 9.60 9.60 0 0 1 7.20 20.31" stroke="#0F766E" stroke-width="2.00" stroke-linecap="round" fill="none" />
+    <path d="M 4.65 18.17 A 9.60 9.60 0 0 1 2.61 10.00" stroke="#0F766E" stroke-width="2.00" stroke-linecap="round" fill="none" />
+    <path d="M 3.86 6.91 A 9.60 9.60 0 0 1 11.00 2.45" stroke="#0F766E" stroke-width="2.00" stroke-linecap="round" fill="none" />
+    <g transform="rotate(40.0 12.00 12.00)">
+      <polygon points="12.00,17.98 14.45,12.00 9.55,12.00" fill="#64748B" fill-opacity="0.55" />
+      <polygon points="12.00,5.20 12.00,12.00 9.55,12.00" fill="#0F766E" fill-opacity="0.72" />
+      <polygon points="12.00,5.20 14.45,12.00 12.00,12.00" fill="#0F766E" />
+      <circle cx="12.00" cy="12.00" r="1.20" fill="#FFFFFF" />
+    </g>
+  </g>
+</svg>

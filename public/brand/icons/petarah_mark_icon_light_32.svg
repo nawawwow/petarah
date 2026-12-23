@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" fill="none" role="img" aria-label="Petarah favicon (light)">
+  <rect width="32" height="32" rx="7" fill="#0F766E" />
+  <g transform="rotate(0 16.00 16.00)">
+    <path d="M 18.54 5.81 A 10.50 10.50 0 0 1 25.59 11.73" stroke="#FFFFFF" stroke-width="2.20" stroke-linecap="round" fill="none" />
+    <path d="M 26.47 15.27 A 10.50 10.50 0 0 1 23.03 23.80" stroke="#FFFFFF" stroke-width="2.20" stroke-linecap="round" fill="none" />
+    <path d="M 19.93 25.74 A 10.50 10.50 0 0 1 10.75 25.09" stroke="#FFFFFF" stroke-width="2.20" stroke-linecap="round" fill="none" />
+    <path d="M 7.96 22.75 A 10.50 10.50 0 0 1 5.73 13.82" stroke="#FFFFFF" stroke-width="2.20" stroke-linecap="round" fill="none" />
+    <path d="M 7.10 10.44 A 10.50 10.50 0 0 1 14.90 5.56" stroke="#FFFFFF" stroke-width="2.20" stroke-linecap="round" fill="none" />
+    <g transform="rotate(40.0 16.00 16.00)">
+      <polygon points="16.00,22.51 18.70,16.00 13.30,16.00" fill="#99F6E4" fill-opacity="0.78" />
+      <polygon points="16.00,8.60 16.00,16.00 13.30,16.00" fill="#FFFFFF" fill-opacity="0.72" />
+      <polygon points="16.00,8.60 18.70,16.00 16.00,16.00" fill="#FFFFFF" />
+      <circle cx="16.00" cy="16.00" r="1.35" fill="#0F766E" />
+    </g>
+  </g>
+</svg>

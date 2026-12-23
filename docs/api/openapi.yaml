@@ -1,0 +1,406 @@
+openapi: 3.1.0
+info:
+  title: Petarah API
+  version: 2.0.0
+  description: >
+    Deterministic 5-layer career and university major/vocational matching API
+    for Petarah Phase 1 MVP (Indonesian young adults aged 18+).
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Local development
+paths:
+  /auth/age-check:
+    post:
+      summary: Verify visitor meets minimum age (>= 18) without storing minor DOB
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [date_of_birth]
+              properties:
+                date_of_birth:
+                  type: string
+                  format: date
+      responses:
+        "200":
+          description: Age check result
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [eligible]
+                properties:
+                  eligible: { type: boolean }
+                  waitlist_offered: { type: boolean }
+  /waitlist:
+    post:
+      summary: Store optional email-only waitlist lead for Phase 2 (< 18)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, consent_accepted]
+              properties:
+                email: { type: string, format: email }
+                consent_accepted: { type: boolean, const: true }
+      responses:
+        "201":
+          description: Waitlist lead recorded
+  /auth/register:
+    post:
+      summary: Register an adult (>= 18) account with UU PDP Pasal 20 explicit consent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, date_of_birth, consent_accepted, consent_version]
+              properties:
+                email: { type: string, format: email }
+                date_of_birth: { type: string, format: date }
+                consent_accepted: { type: boolean, const: true }
+                consent_version: { type: string }
+      responses:
+        "201":
+          description: OTP sent
+        "403":
+          description: Visitor under 18 (RFC 9457)
+  /auth/login:
+    post:
+      summary: Request 6-digit OTP for an existing adult (ACTIVE) account
+      description: Always returns a generic 200 response for valid email syntax to prevent account enumeration.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string, format: email }
+      responses:
+        "200":
+          description: OTP dispatched if an active adult account exists
+        "400":
+          $ref: "#/components/responses/ProblemError"
+  /auth/otp/verify:
+    post:
+      summary: Verify 6-digit OTP and issue signed HttpOnly session cookie
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, otp_code, purpose]
+              properties:
+                email: { type: string, format: email }
+                otp_code: { type: string, pattern: "^[0-9]{6}$" }
+                purpose: { type: string, enum: [LOGIN, EXPORT, DELETE] }
+      responses:
+        "200":
+          description: Authenticated session established
+        "401":
+          description: Invalid or expired OTP
+  /auth/logout:
+    post:
+      summary: Revoke current session and clear HttpOnly session cookie
+      security: [{ cookieAuth: [] }]
+      responses:
+        "204":
+          description: Session revoked and cookie cleared
+        "401":
+          $ref: "#/components/responses/ProblemError"
+  /admissions/profile:
+    put:
+      summary: Save gap-year admission profile and compute SNPMB 2027 eligibility
+      security: [{ cookieAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [pathway_status, school_type, graduation_year, passed_snbp_previously, budget_band, region_code]
+              properties:
+                pathway_status: { type: string, enum: [GAP_YEAR, YEAR1_UNDECIDED] }
+                school_type: { type: string, enum: [SMA, MA, SMK, MAK, PAKET_C] }
+                graduation_year: { type: integer, minimum: 2000, maximum: 2030 }
+                passed_snbp_previously: { type: boolean }
+                budget_band: { type: string, enum: [LOW, MID, HIGH, FLEXIBLE] }
+                region_code: { type: string }
+      responses:
+        "200":
+          description: Computed eligibility profile
+  /assessments/sessions:
+    post:
+      summary: Start or resume 5-layer assessment session (requires non-clinical disclaimer)
+      security: [{ cookieAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [disclaimer_accepted]
+              properties:
+                disclaimer_accepted: { type: boolean, const: true }
+      responses:
+        "200":
+          description: Session created or resumed
+  /assessments/sessions/{sessionId}/layers/{layer}:
+    patch:
+      summary: Auto-save one assessment layer and detect straight-lining / speed anomalies
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: sessionId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: layer, in: path, required: true, schema: { type: string, enum: [riasec, bigfive, values_wam, adaptability, academics] } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [answers, item_durations_ms]
+              properties:
+                answers: { type: object }
+                item_durations_ms:
+                  type: array
+                  items: { type: integer, minimum: 0 }
+                acknowledge_low_confidence: { type: boolean, default: false }
+      responses:
+        "200":
+          description: Layer saved with quality flags
+  /recommendations/compute:
+    post:
+      summary: Compute deterministic Weighted MCDA 5-path portfolio
+      security: [{ cookieAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [assessment_session_id, scoring_version]
+              properties:
+                assessment_session_id: { type: string, format: uuid }
+                scoring_version: { type: string }
+      responses:
+        "200":
+          description: Deterministic 5-path portfolio
+  /recommendations/{sessionId}:
+    get:
+      summary: Fetch 5-path recommendation portfolio (respects FREE vs PAID lock and Pasal 10 is_hidden)
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: sessionId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Recommendation set with unlocked card details and lock flags
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [set_id, scoring_version, dataset_version, is_hidden, items]
+                properties:
+                  set_id: { type: string, format: uuid }
+                  scoring_version: { type: string }
+                  dataset_version: { type: string }
+                  is_hidden: { type: boolean }
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [item_id, rank, slot_type, is_unlocked, is_saved]
+                      properties:
+                        item_id: { type: string, format: uuid }
+                        rank: { type: integer, minimum: 1, maximum: 5 }
+                        slot_type: { type: string, enum: [PRIMARY_FIT, ADJACENT_PIVOT, LONG_TAIL] }
+                        is_unlocked: { type: boolean }
+                        is_saved: { type: boolean }
+                        portfolio_note: { type: ["string", "null"], enum: [BEST_AVAILABLE_EXPLORATION, null] }
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "404":
+          $ref: "#/components/responses/ProblemError"
+  /recommendations/{sessionId}/items/{itemId}:
+    patch:
+      summary: Toggle is_saved bookmark on an unlocked recommendation item
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: sessionId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: itemId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [is_saved]
+              properties:
+                is_saved: { type: boolean }
+      responses:
+        "200":
+          description: Bookmark state updated
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [item_id, is_saved]
+                properties:
+                  item_id: { type: string, format: uuid }
+                  is_saved: { type: boolean }
+        "402":
+          description: Unlock required to save locked pathway cards
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "404":
+          $ref: "#/components/responses/ProblemError"
+  /recommendations/{sessionId}/simulate:
+    post:
+      summary: Non-destructive What-If W-A-M simulation (PAID only)
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: sessionId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [wealth_w, autonomy_w, meaning_w]
+              properties:
+                wealth_w: { type: integer, minimum: 0, maximum: 100 }
+                autonomy_w: { type: integer, minimum: 0, maximum: 100 }
+                meaning_w: { type: integer, minimum: 0, maximum: 100 }
+      responses:
+        "200":
+          description: Simulated ordering and deltas
+        "400":
+          description: Weights do not sum to 100
+        "402":
+          description: Unlock required
+  /orders:
+    post:
+      summary: Create QRIS/VA one-time unlock order
+      security: [{ cookieAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [session_id, payment_method]
+              properties:
+                session_id: { type: string, format: uuid }
+                payment_method: { type: string, enum: [QRIS, VA] }
+      responses:
+        "201":
+          description: Checkout payload created
+  /payments/webhook/{provider}:
+    post:
+      summary: Idempotent HMAC-signed payment gateway callback
+      parameters:
+        - { name: provider, in: path, required: true, schema: { type: string, enum: [mock, midtrans, xendit] } }
+      responses:
+        "200":
+          description: Processed or duplicate ignored
+        "401":
+          description: Invalid HMAC signature
+  /reality-tests/{logId}:
+    patch:
+      summary: Update Reality-Test mission status and optional encrypted reflection note (PAID only)
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: logId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [TODO, IN_PROGRESS, DONE] }
+                reflection_note:
+                  type: ["string", "null"]
+                  maxLength: 2000
+                  description: Plaintext input encrypted server-side with AES-256-GCM as reflection_encrypted
+      responses:
+        "200":
+          description: Reality-Test log updated
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [log_id, status, updated_at]
+                properties:
+                  log_id: { type: string, format: uuid }
+                  status: { type: string, enum: [TODO, IN_PROGRESS, DONE] }
+                  updated_at: { type: string, format: date-time }
+        "402":
+          description: Unlock required
+        "403":
+          $ref: "#/components/responses/ProblemError"
+        "404":
+          $ref: "#/components/responses/ProblemError"
+  /reports/{sessionId}/pdf:
+    get:
+      summary: Download <= 4 A4 PDF summary (PAID only)
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: sessionId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: PDF binary stream
+          content:
+            application/pdf: {}
+  /privacy/objections:
+    post:
+      summary: Submit UU PDP Pasal 10 automated-profiling objection ticket
+      security: [{ cookieAuth: [] }]
+      responses:
+        "201":
+          description: Ticket created
+  /privacy/export:
+    get:
+      summary: Export all user personal data as structured JSON (UU PDP Pasal 16)
+      security: [{ cookieAuth: [] }]
+      responses:
+        "200":
+          description: JSON data archive
+  /privacy/delete:
+    post:
+      summary: Lock account and queue permanent erasure <= 7 business days
+      security: [{ cookieAuth: [] }]
+      responses:
+        "202":
+          description: Erasure queued
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: petarah_session
+  schemas:
+    ProblemDetails:
+      type: object
+      required: [type, title, status, detail, code]
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        code: { type: string }
+  responses:
+    ProblemError:
+      description: RFC 9457 Problem Details error response
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"

@@ -1,0 +1,172 @@
+/* =====================================================================
+ * Petarah Design Tokens (WCAG 2.1 AA/AAA Light & Dark)
+ * Source of Truth: DESIGN.md & docs/reference/brand-identity.md
+ * ===================================================================== */
+
+:root {
+  /* Typography (load via next/font/google in src/app/layout.tsx) */
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-marketing-serif: "Instrument Serif", Georgia, serif;
+
+  /* Primitive Brand Teal Scale (use >= 700 for normal text on light) */
+  --color-teal-50: #F0FDFA;
+  --color-teal-100: #CCFBF1;
+  --color-teal-200: #99F6E4;
+  --color-teal-300: #5EEAD4;
+  --color-teal-400: #2DD4BF;
+  --color-teal-500: #14B8A6;
+  --color-teal-600: #0D9488; /* Decorative only — fails AA small white text (3.74:1) */
+  --color-teal-700: #0F766E;
+  --color-teal-800: #115E59;
+  --color-teal-900: #134E4A;
+  --color-teal-950: #042F2E;
+
+  /* Primitive Neutral Slate Scale */
+  --color-slate-50: #F8FAFC;
+  --color-slate-100: #F1F5F9;
+  --color-slate-200: #E2E8F0;
+  --color-slate-300: #CBD5E1;
+  --color-slate-400: #94A3B8; /* Dark muted ink only — never placeholder on white */
+  --color-slate-500: #64748B;
+  --color-slate-600: #475569;
+  --color-slate-700: #334155;
+  --color-slate-800: #1E293B;
+  --color-slate-900: #0F172A;
+  --color-slate-950: #020617;
+
+  /* Semantic Surface & Role Tokens (Light Mode Default) */
+  --color-canvas: #F8FAFC;
+  --color-surface: #FFFFFF;
+  --color-border-subtle: #E2E8F0; /* Decorative card/table dividers only (1.23:1) */
+  --color-border-strong: #64748B; /* Mandatory for inputs, radios, checkboxes, sliders (4.76:1 AA) */
+  --color-ink: #0F172A;
+  --color-ink-muted: #475569;
+  --color-primary: #0F766E;
+  --color-primary-hover: #115E59;
+  --color-primary-soft: #CCFBF1;
+  --color-on-primary: #FFFFFF;
+  --color-accent-warm: #B45309;
+  --color-accent-warm-soft: #FEF3C7;
+  --color-success: #15803D;
+  --color-success-soft: #DCFCE7;
+  --color-info: #0369A1;
+  --color-info-soft: #E0F2FE;
+  --color-danger: #B91C1C;
+  --color-danger-soft: #FEF2F2;
+  --color-focus-ring: #115E59;
+
+  /* Elevation & Shape */
+  --radius-none: 0px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-full: 9999px;
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.04);
+  --shadow-popover: 0 4px 16px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.06);
+
+  /* Motion */
+  --duration-fast: 150ms;
+  --duration-base: 240ms;
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Layout Rhythm (Major Third 1.25 scale, 4px base unit) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --container-max: 75rem; /* 1200px editorial container */
+}
+
+/* Dark Mode Overrides (attribute toggle or OS preference) */
+[data-theme="dark"] {
+  --color-canvas: #0F172A;
+  --color-surface: #1E293B;
+  --color-border-subtle: #334155;
+  --color-border-strong: #64748B;
+  --color-ink: #E2E8F0;
+  --color-ink-muted: #94A3B8;
+  --color-primary: #2DD4BF;
+  --color-primary-hover: #5EEAD4;
+  --color-primary-soft: #134E4A;
+  --color-on-primary: #0F172A;
+  --color-accent-warm: #FBBF24;
+  --color-accent-warm-soft: #451A03;
+  --color-success: #4ADE80;
+  --color-success-soft: #052E16;
+  --color-info: #38BDF8;
+  --color-info-soft: #082F49;
+  --color-danger: #F87171;
+  --color-danger-soft: #450A0A;
+  --color-focus-ring: #5EEAD4;
+  --shadow-card: 0 0 0 1px rgba(51, 65, 85, 0.8);
+  --shadow-popover: 0 8px 24px rgba(2, 6, 23, 0.45);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-canvas: #0F172A;
+    --color-surface: #1E293B;
+    --color-border-subtle: #334155;
+    --color-border-strong: #64748B;
+    --color-ink: #E2E8F0;
+    --color-ink-muted: #94A3B8;
+    --color-primary: #2DD4BF;
+    --color-primary-hover: #5EEAD4;
+    --color-primary-soft: #134E4A;
+    --color-on-primary: #0F172A;
+    --color-accent-warm: #FBBF24;
+    --color-accent-warm-soft: #451A03;
+    --color-success: #4ADE80;
+    --color-success-soft: #052E16;
+    --color-info: #38BDF8;
+    --color-info-soft: #082F49;
+    --color-danger: #F87171;
+    --color-danger-soft: #450A0A;
+    --color-focus-ring: #5EEAD4;
+    --shadow-card: 0 0 0 1px rgba(51, 65, 85, 0.8);
+    --shadow-popover: 0 8px 24px rgba(2, 6, 23, 0.45);
+  }
+}
+
+/* Tailwind CSS v4 @theme bridge (import inside src/app/globals.css after scaffolding) */
+@theme inline {
+  --color-canvas: var(--color-canvas);
+  --color-surface: var(--color-surface);
+  --color-border-subtle: var(--color-border-subtle);
+  --color-border-strong: var(--color-border-strong);
+  --color-ink: var(--color-ink);
+  --color-ink-muted: var(--color-ink-muted);
+  --color-primary: var(--color-primary);
+  --color-primary-hover: var(--color-primary-hover);
+  --color-primary-soft: var(--color-primary-soft);
+  --color-on-primary: var(--color-on-primary);
+  --color-accent-warm: var(--color-accent-warm);
+  --color-accent-warm-soft: var(--color-accent-warm-soft);
+  --color-success: var(--color-success);
+  --color-success-soft: var(--color-success-soft);
+  --color-info: var(--color-info);
+  --color-info-soft: var(--color-info-soft);
+  --color-danger: var(--color-danger);
+  --color-danger-soft: var(--color-danger-soft);
+  --font-display: var(--font-display);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-mono);
+  --font-serif: var(--font-marketing-serif);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

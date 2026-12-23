@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" width="180" height="180" fill="none" role="img" aria-label="Petarah Apple touch icon">
+  <rect width="180" height="180" rx="40" fill="#0F766E" />
+  <g transform="rotate(0 90.00 90.00)">
+    <path d="M 104.29 32.69 A 59.06 59.06 0 0 1 143.96 65.98" stroke="#FFFFFF" stroke-width="12.38" stroke-linecap="round" fill="none" />
+    <path d="M 148.92 85.88 A 59.06 59.06 0 0 1 129.52 133.89" stroke="#FFFFFF" stroke-width="12.38" stroke-linecap="round" fill="none" />
+    <path d="M 112.13 144.76 A 59.06 59.06 0 0 1 60.47 141.15" stroke="#FFFFFF" stroke-width="12.38" stroke-linecap="round" fill="none" />
+    <path d="M 44.76 127.96 A 59.06 59.06 0 0 1 32.23 77.72" stroke="#FFFFFF" stroke-width="12.38" stroke-linecap="round" fill="none" />
+    <path d="M 39.91 58.70 A 59.06 59.06 0 0 1 83.83 31.26" stroke="#FFFFFF" stroke-width="12.38" stroke-linecap="round" fill="none" />
+    <g transform="rotate(40.0 90.00 90.00)">
+      <polygon points="90.00,126.63 105.19,90.00 74.81,90.00" fill="#99F6E4" fill-opacity="0.78" />
+      <polygon points="90.00,48.38 90.00,90.00 74.81,90.00" fill="#FFFFFF" fill-opacity="0.72" />
+      <polygon points="90.00,48.38 105.19,90.00 90.00,90.00" fill="#FFFFFF" />
+      <circle cx="90.00" cy="90.00" r="7.59" fill="#0F766E" />
+    </g>
+  </g>
+</svg>

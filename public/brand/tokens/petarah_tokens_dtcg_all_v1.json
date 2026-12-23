@@ -1,0 +1,445 @@
+{
+  "$schema": "https://tr.designtokens.org/format/",
+  "$name": "Petarah Design Tokens",
+  "$description": "Accessible WCAG 2.1 AA/AAA design tokens for Petarah Phase 1 MVP (Teal-Slate editorial system).",
+  "$extensions": {
+    "id.petarah.meta": {
+      "version": "1.0.0",
+      "lockedDate": "2026-12-23",
+      "sourceDoc": "docs/reference/brand-identity.md"
+    }
+  },
+  "color": {
+    "primitive": {
+      "primary": {
+        "50": {
+          "$type": "color",
+          "$value": "#F0FDFA"
+        },
+        "100": {
+          "$type": "color",
+          "$value": "#CCFBF1"
+        },
+        "200": {
+          "$type": "color",
+          "$value": "#99F6E4"
+        },
+        "300": {
+          "$type": "color",
+          "$value": "#5EEAD4"
+        },
+        "400": {
+          "$type": "color",
+          "$value": "#2DD4BF"
+        },
+        "500": {
+          "$type": "color",
+          "$value": "#14B8A6"
+        },
+        "600": {
+          "$type": "color",
+          "$value": "#0D9488"
+        },
+        "700": {
+          "$type": "color",
+          "$value": "#0F766E"
+        },
+        "800": {
+          "$type": "color",
+          "$value": "#115E59"
+        },
+        "900": {
+          "$type": "color",
+          "$value": "#134E4A"
+        },
+        "950": {
+          "$type": "color",
+          "$value": "#042F2E"
+        }
+      },
+      "neutral": {
+        "50": {
+          "$type": "color",
+          "$value": "#F8FAFC"
+        },
+        "100": {
+          "$type": "color",
+          "$value": "#F1F5F9"
+        },
+        "200": {
+          "$type": "color",
+          "$value": "#E2E8F0"
+        },
+        "300": {
+          "$type": "color",
+          "$value": "#CBD5E1"
+        },
+        "400": {
+          "$type": "color",
+          "$value": "#94A3B8"
+        },
+        "500": {
+          "$type": "color",
+          "$value": "#64748B"
+        },
+        "600": {
+          "$type": "color",
+          "$value": "#475569"
+        },
+        "700": {
+          "$type": "color",
+          "$value": "#334155"
+        },
+        "800": {
+          "$type": "color",
+          "$value": "#1E293B"
+        },
+        "900": {
+          "$type": "color",
+          "$value": "#0F172A"
+        },
+        "950": {
+          "$type": "color",
+          "$value": "#020617"
+        }
+      }
+    },
+    "light": {
+      "canvas": {
+        "$type": "color",
+        "$value": "#F8FAFC"
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "#FFFFFF"
+      },
+      "border-subtle": {
+        "$type": "color",
+        "$value": "#E2E8F0"
+      },
+      "border-strong": {
+        "$type": "color",
+        "$value": "#64748B"
+      },
+      "ink": {
+        "$type": "color",
+        "$value": "#0F172A"
+      },
+      "ink-muted": {
+        "$type": "color",
+        "$value": "#475569"
+      },
+      "primary": {
+        "$type": "color",
+        "$value": "#0F766E"
+      },
+      "primary-hover": {
+        "$type": "color",
+        "$value": "#115E59"
+      },
+      "primary-soft": {
+        "$type": "color",
+        "$value": "#CCFBF1"
+      },
+      "accent-warm": {
+        "$type": "color",
+        "$value": "#B45309"
+      },
+      "accent-warm-soft": {
+        "$type": "color",
+        "$value": "#FEF3C7"
+      },
+      "success": {
+        "$type": "color",
+        "$value": "#15803D"
+      },
+      "success-soft": {
+        "$type": "color",
+        "$value": "#DCFCE7"
+      },
+      "info": {
+        "$type": "color",
+        "$value": "#0369A1"
+      },
+      "info-soft": {
+        "$type": "color",
+        "$value": "#E0F2FE"
+      },
+      "danger": {
+        "$type": "color",
+        "$value": "#B91C1C"
+      },
+      "danger-soft": {
+        "$type": "color",
+        "$value": "#FEF2F2"
+      },
+      "on-primary": {
+        "$type": "color",
+        "$value": "#FFFFFF"
+      }
+    },
+    "dark": {
+      "canvas": {
+        "$type": "color",
+        "$value": "#0F172A"
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "#1E293B"
+      },
+      "border-subtle": {
+        "$type": "color",
+        "$value": "#334155"
+      },
+      "border-strong": {
+        "$type": "color",
+        "$value": "#64748B"
+      },
+      "ink": {
+        "$type": "color",
+        "$value": "#E2E8F0"
+      },
+      "ink-surface": {
+        "$type": "color",
+        "$value": "#F8FAFC"
+      },
+      "ink-muted": {
+        "$type": "color",
+        "$value": "#94A3B8"
+      },
+      "primary": {
+        "$type": "color",
+        "$value": "#2DD4BF"
+      },
+      "primary-hover": {
+        "$type": "color",
+        "$value": "#5EEAD4"
+      },
+      "primary-soft": {
+        "$type": "color",
+        "$value": "#134E4A"
+      },
+      "accent-warm": {
+        "$type": "color",
+        "$value": "#FBBF24"
+      },
+      "success": {
+        "$type": "color",
+        "$value": "#4ADE80"
+      },
+      "info": {
+        "$type": "color",
+        "$value": "#38BDF8"
+      },
+      "danger": {
+        "$type": "color",
+        "$value": "#F87171"
+      },
+      "on-primary": {
+        "$type": "color",
+        "$value": "#0F172A"
+      }
+    }
+  },
+  "fontFamily": {
+    "display": {
+      "$type": "fontFamily",
+      "$value": [
+        "Plus Jakarta Sans",
+        "system-ui",
+        "sans-serif"
+      ]
+    },
+    "body": {
+      "$type": "fontFamily",
+      "$value": [
+        "Inter",
+        "system-ui",
+        "sans-serif"
+      ]
+    },
+    "mono": {
+      "$type": "fontFamily",
+      "$value": [
+        "JetBrains Mono",
+        "ui-monospace",
+        "monospace"
+      ]
+    },
+    "marketing-serif": {
+      "$type": "fontFamily",
+      "$value": [
+        "Instrument Serif",
+        "Georgia",
+        "serif"
+      ]
+    }
+  },
+  "fontSize": {
+    "xs": {
+      "$type": "dimension",
+      "$value": "0.75rem"
+    },
+    "sm": {
+      "$type": "dimension",
+      "$value": "0.875rem"
+    },
+    "base": {
+      "$type": "dimension",
+      "$value": "1rem"
+    },
+    "lg": {
+      "$type": "dimension",
+      "$value": "1.25rem"
+    },
+    "xl": {
+      "$type": "dimension",
+      "$value": "1.5625rem"
+    },
+    "2xl": {
+      "$type": "dimension",
+      "$value": "1.953rem"
+    },
+    "3xl": {
+      "$type": "dimension",
+      "$value": "2.441rem"
+    },
+    "4xl": {
+      "$type": "dimension",
+      "$value": "3.052rem"
+    }
+  },
+  "lineHeight": {
+    "tight": {
+      "$type": "number",
+      "$value": 1.15
+    },
+    "heading": {
+      "$type": "number",
+      "$value": 1.25
+    },
+    "body": {
+      "$type": "number",
+      "$value": 1.6
+    }
+  },
+  "letterSpacing": {
+    "display": {
+      "$type": "dimension",
+      "$value": "-0.02em"
+    },
+    "wordmark": {
+      "$type": "dimension",
+      "$value": "-0.03em"
+    },
+    "normal": {
+      "$type": "dimension",
+      "$value": "0em"
+    },
+    "badge": {
+      "$type": "dimension",
+      "$value": "0.02em"
+    }
+  },
+  "spacing": {
+    "1": {
+      "$type": "dimension",
+      "$value": "0.25rem"
+    },
+    "2": {
+      "$type": "dimension",
+      "$value": "0.5rem"
+    },
+    "3": {
+      "$type": "dimension",
+      "$value": "0.75rem"
+    },
+    "4": {
+      "$type": "dimension",
+      "$value": "1rem"
+    },
+    "5": {
+      "$type": "dimension",
+      "$value": "1.25rem"
+    },
+    "6": {
+      "$type": "dimension",
+      "$value": "1.5rem"
+    },
+    "8": {
+      "$type": "dimension",
+      "$value": "2rem"
+    },
+    "10": {
+      "$type": "dimension",
+      "$value": "2.5rem"
+    },
+    "12": {
+      "$type": "dimension",
+      "$value": "3rem"
+    },
+    "16": {
+      "$type": "dimension",
+      "$value": "4rem"
+    }
+  },
+  "borderRadius": {
+    "none": {
+      "$type": "dimension",
+      "$value": "0px"
+    },
+    "sm": {
+      "$type": "dimension",
+      "$value": "6px"
+    },
+    "md": {
+      "$type": "dimension",
+      "$value": "10px"
+    },
+    "lg": {
+      "$type": "dimension",
+      "$value": "14px"
+    },
+    "xl": {
+      "$type": "dimension",
+      "$value": "20px"
+    },
+    "full": {
+      "$type": "dimension",
+      "$value": "9999px"
+    }
+  },
+  "shadow": {
+    "none": {
+      "$type": "shadow",
+      "$value": "none"
+    },
+    "card": {
+      "$type": "shadow",
+      "$value": "0 1px 2px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.04)"
+    },
+    "popover": {
+      "$type": "shadow",
+      "$value": "0 4px 16px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.06)"
+    }
+  },
+  "motion": {
+    "duration-fast": {
+      "$type": "duration",
+      "$value": "150ms"
+    },
+    "duration-base": {
+      "$type": "duration",
+      "$value": "240ms"
+    },
+    "easing-standard": {
+      "$type": "cubicBezier",
+      "$value": [
+        0.22,
+        1,
+        0.36,
+        1
+      ]
+    }
+  }
+}
