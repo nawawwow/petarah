@@ -217,34 +217,40 @@ function AssessmentSessionContent() {
         <div
           role="dialog"
           aria-modal="true"
-          className="petarah-card space-y-4 border-accent-warm p-5"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4"
         >
-          <h2 className="font-display text-lg font-semibold text-ink">
-            Jawaban terlihat seragam atau terlalu cepat
-          </h2>
-          <p className="text-sm text-ink-muted">
-            Kami mendeteksi catatan kualitas{" "}
-            <span className="font-mono text-xs text-ink">
-              {softWarning.join(", ")}
-            </span>
-            . Mau tinjau sebentar agar hasilmu lebih akurat, atau lanjut dengan
-            catatan <strong>Keyakinan Profil: Rendah</strong>?
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={() => setSoftWarning(null)}
-              className="petarah-btn-primary"
-            >
-              Perbaiki Jawaban
-            </button>
-            <button
-              type="button"
-              onClick={() => saveAndAdvance(true)}
-              className="petarah-btn-secondary"
-            >
-              Lanjut dengan Catatan Keyakinan Rendah
-            </button>
+          <div className="petarah-card max-w-md w-full space-y-4 border-accent-warm p-5">
+            <h2 className="font-display text-lg font-semibold text-ink">
+              Jawaban terlihat seragam atau terlalu cepat
+            </h2>
+            <p className="text-sm text-ink-muted">
+              Kami mendeteksi catatan kualitas{" "}
+              <span className="font-mono text-xs text-ink">
+                {softWarning.join(", ")}
+              </span>
+              . Mau tinjau sebentar agar hasilmu lebih akurat, atau lanjut dengan
+              catatan <strong>Keyakinan Profil: Rendah</strong>?
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  durationsRef.current = [];
+                  lastClickRef.current = null;
+                  setSoftWarning(null);
+                }}
+                className="petarah-btn-primary"
+              >
+                Perbaiki Jawaban
+              </button>
+              <button
+                type="button"
+                onClick={() => saveAndAdvance(true)}
+                className="petarah-btn-secondary"
+              >
+                Lanjut dengan Catatan Keyakinan Rendah
+              </button>
+            </div>
           </div>
         </div>
       ) : null}
