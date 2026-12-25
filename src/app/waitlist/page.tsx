@@ -37,22 +37,23 @@ export default function WaitlistPage() {
   return (
     <div className="mx-auto max-w-lg px-4 py-12 sm:px-8">
       <div className="petarah-card space-y-5 p-6 sm:p-8">
-        <Badge tone="info">Daftar Tunggu Fase 2 (SMA &lt; 18)</Badge>
+        <Badge tone="info">Daftar Tunggu Pelajar (&lt; 18 Tahun)</Badge>
         <h1 className="font-display text-2xl font-bold text-ink">
-          Petarah Fase 1 khusus usia 18 tahun ke atas
+          Saat ini Petarah khusus usia 18 tahun ke atas
         </h1>
         <p className="text-sm text-ink-muted">
           Demi melindungi data pribadi anak, kami{" "}
           <strong>tidak menyimpan tanggal lahir ataupun jawaban asesmen</strong>{" "}
           untuk pengunjung di bawah 18 tahun. Jika ingin diberi tahu saat jalur
-          persetujuan orang tua (Fase 2) dibuka, kamu boleh menitipkan email
+          persetujuan orang tua/wali dibuka, kamu boleh menitipkan email
           saja secara sukarela.
         </p>
 
         {submitted ? (
           <div className="space-y-4 rounded-[10px] border border-success bg-success-soft p-4 text-sm text-success">
             <p className="font-semibold">
-              Terima kasih — email kamu tercatat untuk kabar Fase 2 Petarah.
+              Terima kasih — email kamu tercatat untuk kabar pembukaan akses
+              pelajar di bawah 18 tahun.
             </p>
             <Link href="/" className="petarah-btn-secondary inline-flex">
               Kembali ke Beranda
@@ -93,8 +94,8 @@ export default function WaitlistPage() {
                 className="mt-1 h-4 w-4 accent-primary"
               />
               <span>
-                Saya setuju email ini hanya dipakai untuk pemberitahuan rilis
-                Petarah Fase 2.
+                Saya setuju email ini hanya dipakai untuk pemberitahuan saat
+                akses pelajar di bawah 18 tahun dibuka.
               </span>
             </label>
 

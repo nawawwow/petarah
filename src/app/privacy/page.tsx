@@ -23,7 +23,7 @@ export default function PrivacyPolicyPage() {
             Batas Usia Ketat (18+)
           </h2>
           <p className="mt-1">
-            Pada Fase 1, Petarah hanya menerima pengguna berusia 18 tahun ke
+            Saat ini, Petarah hanya menerima pengguna berusia 18 tahun ke
             atas (dihitung menurut tanggal server WIB). Pengunjung di bawah 18
             tahun tidak dibuatkan akun, dan tanggal lahir maupun jawabannya
             tidak disimpan sama sekali.

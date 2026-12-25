@@ -35,7 +35,7 @@ export async function POST(request: Request) {
         recorded: true,
         interest_phase: "PHASE2_SMA",
         message:
-          "Email kamu tercatat untuk pemberitahuan Fase 2 Petarah. Tidak ada tanggal lahir atau data asesmen yang disimpan.",
+          "Email kamu tercatat untuk pemberitahuan saat akses pelajar di bawah 18 tahun dibuka. Tidak ada tanggal lahir atau data asesmen yang disimpan.",
       },
       { status: 201 },
     );
