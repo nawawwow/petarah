@@ -41,6 +41,16 @@ export function problemResponse(problem: ProblemDetails): NextResponse<ProblemDe
 }
 
 export function handleApiError(error: unknown): NextResponse<ProblemDetails> {
+  // Let Next.js internal prerender/dynamic signals propagate unhandled
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "digest" in error &&
+    typeof (error as { digest?: unknown }).digest === "string"
+  ) {
+    throw error;
+  }
+
   if (error instanceof AppError) {
     return problemResponse({
       type: error.type,
