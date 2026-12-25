@@ -60,9 +60,36 @@ export function aggregateBigFive(answers: Record<string, number>): BigFiveVector
   ]);
 }
 
+export interface WamPoints {
+  wealthPoints: number;
+  autonomyPoints: number;
+  meaningPoints: number;
+}
+
+export function wamPointsToWeights(points: WamPoints): WamWeights {
+  const values = [
+    points.wealthPoints,
+    points.autonomyPoints,
+    points.meaningPoints,
+  ];
+  if (values.some((p) => !Number.isInteger(p) || p < 0 || p > 10)) {
+    throw new Error("W-A-M points must be integers between 0 and 10");
+  }
+  const total = points.wealthPoints + points.autonomyPoints + points.meaningPoints;
+  if (total !== 10) {
+    throw new Error(`W-A-M points must sum to 10 (received ${total})`);
+  }
+  return {
+    wealthW: points.wealthPoints * 10,
+    autonomyW: points.autonomyPoints * 10,
+    meaningW: points.meaningPoints * 10,
+  };
+}
+
 export function aggregateWorkValuesAndWam(payload: {
   workValues?: Record<string, number>;
   wamWeights?: WamWeights;
+  wamPoints?: WamPoints;
 }): {
   workValues: WorkValuesVector;
   wamWeights: WamWeights;
@@ -74,6 +101,14 @@ export function aggregateWorkValuesAndWam(payload: {
     return raw <= 5 ? likertTo100(clamp(raw, 1, 5)) : clamp(raw, 0, 100);
   };
 
+  const resolvedWeights = payload.wamPoints
+    ? wamPointsToWeights(payload.wamPoints)
+    : (payload.wamWeights ?? {
+        wealthW: 34,
+        autonomyW: 33,
+        meaningW: 33,
+      });
+
   return {
     workValues: {
       achievement: toVal("achievement"),
@@ -83,11 +118,7 @@ export function aggregateWorkValuesAndWam(payload: {
       support: toVal("support"),
       workingConditions: toVal("workingConditions"),
     },
-    wamWeights: payload.wamWeights ?? {
-      wealthW: 34,
-      autonomyW: 33,
-      meaningW: 33,
-    },
+    wamWeights: resolvedWeights,
   };
 }
 
