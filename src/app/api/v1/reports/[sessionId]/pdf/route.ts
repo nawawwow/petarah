@@ -4,9 +4,11 @@ import { NextResponse } from "next/server";
 import {
   admissionProfiles,
   getDb,
+  occupations,
   realityTestLogs,
   recommendationItems,
   recommendationSets,
+  studyPrograms,
 } from "@/db";
 import {
   fetchFormattedPortfolio,
@@ -47,6 +49,8 @@ export async function GET(
         pillar: realityTestLogs.pillar,
         missionKey: realityTestLogs.missionKey,
         status: realityTestLogs.status,
+        programName: studyPrograms.nameId,
+        occupationTitle: occupations.titleId,
       })
       .from(realityTestLogs)
       .innerJoin(
@@ -56,6 +60,14 @@ export async function GET(
       .innerJoin(
         recommendationSets,
         eq(recommendationItems.setId, recommendationSets.id),
+      )
+      .innerJoin(
+        studyPrograms,
+        eq(recommendationItems.studyProgramId, studyPrograms.id),
+      )
+      .innerJoin(
+        occupations,
+        eq(recommendationItems.occupationId, occupations.id),
       )
       .where(
         and(
@@ -115,6 +127,7 @@ export async function GET(
       missions: missionRows.map((m) => ({
         pillar: m.pillar,
         title: MISSION_TITLE_MAP[m.missionKey] ?? m.missionKey,
+        pathwayLabel: `${m.programName} - ${m.occupationTitle}`,
         status: m.status,
       })),
     });
