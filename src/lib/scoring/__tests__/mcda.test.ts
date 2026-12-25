@@ -240,4 +240,150 @@ describe("scorePathways", () => {
     ).toBe(true);
     expect(result.confidenceLevel).toBe("HIGH");
   });
+
+  it("sets BEST_AVAILABLE_EXPLORATION when all non-top-10 candidates score below 60", () => {
+    const weakOcc = makeOcc({
+      id: "o-weak",
+      code: "O-WEAK",
+      riasec: { R: 0, I: 0, A: 100, S: 100, E: 0, C: 0 },
+      targetTraits: { O: 0, C: 0, E: 100, A: 0, N: 100 },
+      workValues: {
+        achievement: 0,
+        independence: 0,
+        recognition: 100,
+        relationships: 0,
+        support: 0,
+        workingConditions: 0,
+      },
+      wamProfile: { wealth: 0, autonomy: 0, meaning: 0 },
+      ateExposure: 0.95,
+      shields: { P1: false, P2: false, P3: false, P4: false },
+      colRiCritical: false,
+      demandOutlookScore: 10,
+      localMedianPayIndex: 10,
+    });
+    const weakLongTailProg = makeProg({
+      id: "p-lt",
+      code: "P-LT",
+      nameId: "Kajian Alternatif",
+      programFamily: "humanities",
+      academicWeights: { math: 0, science: 0, language: 100, social: 100, technical: 0 },
+      isTop10PopularNational: false,
+      typicalTuitionBand: "HIGH",
+      entryChannels: ["PTS"],
+    });
+    const top10Progs = [
+      makeProg({ id: "tp1", code: "TP1", programFamily: "computing", isTop10PopularNational: true }),
+      makeProg({ id: "tp2", code: "TP2", programFamily: "engineering", isTop10PopularNational: true }),
+      makeProg({ id: "tp3", code: "TP3", programFamily: "finance", isTop10PopularNational: true }),
+      makeProg({ id: "tp4", code: "TP4", programFamily: "business", isTop10PopularNational: true }),
+      weakLongTailProg,
+    ];
+    const occList = [
+      makeOcc({ id: "to1", code: "TO1" }),
+      makeOcc({ id: "to2", code: "TO2" }),
+      makeOcc({ id: "to3", code: "TO3" }),
+      makeOcc({ id: "to4", code: "TO4" }),
+      weakOcc,
+    ];
+    const crosswalk = [
+      { occupationId: "to1", studyProgramId: "tp1", relevanceWeight: 1 },
+      { occupationId: "to2", studyProgramId: "tp2", relevanceWeight: 0.9 },
+      { occupationId: "to3", studyProgramId: "tp3", relevanceWeight: 0.85 },
+      { occupationId: "to4", studyProgramId: "tp4", relevanceWeight: 0.8 },
+      { occupationId: "o-weak", studyProgramId: "p-lt", relevanceWeight: 0.5 },
+    ];
+
+    const result = scorePathways(baseProfile, occList, top10Progs, {
+      scoringVersion: "2.0.0",
+      crosswalk,
+    });
+    expect(result.items[4].slotType).toBe("LONG_TAIL");
+    expect(result.items[4].totalScore).toBeLessThan(60);
+    expect(result.items[4].portfolioNote).toBe("BEST_AVAILABLE_EXPLORATION");
+  });
+
+  it("swaps slot 4 for a D3/D4 option when all top 5 pathways are S1 for SMK/GAP_YEAR", () => {
+    const swapOccs: OccupationRecord[] = [
+      ...occupations,
+      makeOcc({
+        id: "o6",
+        code: "O6",
+        titleId: "Analis Tata Kelola Data",
+        colRiCritical: false,
+        demandOutlookScore: 76,
+        skillsTags: ["sql", "governance", "documentation", "reporting"],
+      }),
+    ];
+    const s1Programs = [
+      makeProg({ id: "sp1", code: "SP1", programFamily: "computing", degreeLevel: "S1", isTop10PopularNational: true }),
+      makeProg({ id: "sp2", code: "SP2", programFamily: "computing", degreeLevel: "S1", isTop10PopularNational: true }),
+      makeProg({ id: "sp3", code: "SP3", programFamily: "finance", degreeLevel: "S1", isTop10PopularNational: true }),
+      makeProg({ id: "sp4", code: "SP4", programFamily: "business", degreeLevel: "S1", isTop10PopularNational: true }),
+      makeProg({ id: "sp5", code: "SP5", programFamily: "systems", degreeLevel: "S1", isTop10PopularNational: false }),
+      makeProg({ id: "sp6", code: "SP6", programFamily: "data", degreeLevel: "S1", isTop10PopularNational: false }),
+      makeProg({
+        id: "dp1",
+        code: "DP1",
+        nameId: "D4 Rekayasa Keamanan Siber",
+        programFamily: "applied-computing",
+        degreeLevel: "D4",
+        isTop10PopularNational: false,
+        // Slightly lower academic fit & higher tuition so all top 5 are S1 before the swap rule runs
+        academicWeights: { math: 60, science: 60, language: 60, social: 60, technical: 65 },
+        typicalTuitionBand: "HIGH",
+        entryChannels: ["VOCATIONAL_D3_D4", "MANDIRI_PTN", "PTS"],
+      }),
+    ];
+    const crosswalk = [
+      { occupationId: "o1", studyProgramId: "sp1", relevanceWeight: 1 },
+      { occupationId: "o2", studyProgramId: "sp2", relevanceWeight: 1 },
+      { occupationId: "o3", studyProgramId: "sp3", relevanceWeight: 1 },
+      { occupationId: "o4", studyProgramId: "sp4", relevanceWeight: 1 },
+      { occupationId: "o5", studyProgramId: "sp5", relevanceWeight: 1 },
+      { occupationId: "o6", studyProgramId: "sp6", relevanceWeight: 0.9 },
+      { occupationId: "o1", studyProgramId: "dp1", relevanceWeight: 0.85 },
+    ];
+    const gapYearSmaProfile: StudentProfile = {
+      ...baseProfile,
+      pathwayStatus: "GAP_YEAR",
+      schoolType: "SMA",
+    };
+    const result = scorePathways(gapYearSmaProfile, swapOccs, s1Programs, {
+      scoringVersion: "2.0.0",
+      crosswalk,
+    });
+
+    expect(result.items).toHaveLength(5);
+    expect(result.items[0].studyProgram.degreeLevel).toBe("S1");
+    expect(result.items[3].studyProgram.degreeLevel).toBe("D4");
+    expect(result.items[3].slotType).toBe("ADJACENT_PIVOT");
+    expect(result.items[4].studyProgram.degreeLevel).toBe("S1");
+  });
+
+  it("propagates qualityFlags to LOW confidence level", () => {
+    const flagged: StudentProfile = {
+      ...baseProfile,
+      qualityFlags: ["LOW_VARIANCE"],
+    };
+    const result = scorePathways(flagged, occupations, studyPrograms);
+    expect(result.confidenceLevel).toBe("LOW");
+    expect(result.qualityFlags).toEqual(["LOW_VARIANCE"]);
+  });
+
+  it("restricts candidates strictly to explicit crosswalk pairs", () => {
+    const crosswalk = [
+      { occupationId: "o1", studyProgramId: "p1", relevanceWeight: 1 },
+      { occupationId: "o2", studyProgramId: "p2", relevanceWeight: 1 },
+      { occupationId: "o3", studyProgramId: "p3", relevanceWeight: 1 },
+      { occupationId: "o4", studyProgramId: "p4", relevanceWeight: 1 },
+      { occupationId: "o5", studyProgramId: "p5", relevanceWeight: 1 },
+    ];
+    const result = scorePathways(baseProfile, occupations, studyPrograms, {
+      scoringVersion: "2.0.0",
+      crosswalk,
+    });
+    const allowedCodes = new Set(["O1::P1", "O2::P2", "O3::P3", "O4::P4", "O5::P5"]);
+    expect(result.items.every((item) => allowedCodes.has(item.pathwayCode))).toBe(true);
+  });
 });
