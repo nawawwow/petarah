@@ -5,7 +5,7 @@ export default function MethodologyPage() {
   return (
     <div className="mx-auto max-w-[60rem] space-y-10 px-4 py-12 sm:px-8">
       <header className="space-y-3">
-        <Badge tone="primary">Transparansi Algoritma · v{APP_CONFIG.scoringVersion}</Badge>
+        <Badge tone="primary">Transparansi Algoritma</Badge>
         <h1 className="font-display text-3xl font-bold text-ink sm:text-4xl">
           Metodologi Weighted MCDA &amp; Sumber Data
         </h1>

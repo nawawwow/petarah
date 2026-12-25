@@ -158,9 +158,6 @@ export function buildPetarahSummaryPdf(
             {props.snbtEligible ? "Layak UTBK-SNBT" : "Fokus Jalur Alternatif"}
           </Text>
           <Text>Keyakinan Profil: {props.confidenceLevel}</Text>
-          <Text>
-            Skor v{props.scoringVersion} · Data {props.datasetVersion}
-          </Text>
         </View>
 
         <Text style={styles.cardMeta}>
