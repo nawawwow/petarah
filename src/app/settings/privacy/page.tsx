@@ -87,7 +87,7 @@ export default function PrivacySettingsPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-6 px-4 py-12 sm:px-8">
       <header className="space-y-2">
-        <Badge tone="info">UU PDP No. 27 Tahun 2022 · Pasal 10 &amp; Pasal 16</Badge>
+        <Badge tone="info">Perlindungan Data Pribadi</Badge>
         <h1 className="font-display text-3xl font-bold text-ink">
           Pengaturan Privasi &amp; Hak Data
         </h1>
@@ -111,7 +111,7 @@ export default function PrivacySettingsPage() {
 
       <section className="petarah-card space-y-4 p-6">
         <h2 className="font-display text-lg font-semibold text-ink">
-          Keberatan Pemrofilan Otomatis (Pasal 10)
+          Keberatan Pemrofilan Otomatis
         </h2>
         <p className="text-sm text-ink-muted">
           Anda berhak menolak keputusan berbasis pemrofilan otomatis semata,
@@ -149,7 +149,7 @@ export default function PrivacySettingsPage() {
 
       <section className="petarah-card space-y-4 p-6">
         <h2 className="font-display text-lg font-semibold text-ink">
-          Unduh Data Saya (Pasal 16)
+          Unduh Data Saya
         </h2>
         <p className="text-sm text-ink-muted">
           Ekspor seluruh data akun, persetujuan, jawaban asesmen, dan catatan
@@ -162,7 +162,7 @@ export default function PrivacySettingsPage() {
 
       <section className="petarah-card space-y-4 border-danger/40 p-6">
         <h2 className="font-display text-lg font-semibold text-danger">
-          Hapus Akun Permanen (Pasal 16(2)(g))
+          Hapus Akun Permanen
         </h2>
         <p className="text-sm text-ink-muted">
           Akses login langsung dicabut dan seluruh data pribadi, tanggal lahir,

@@ -22,10 +22,10 @@ export function SiteFooter() {
             Cek Kelayakan SNPMB 2027
           </Link>
           <Link href="/privacy" className="hover:text-ink">
-            Kebijakan Privasi (UU PDP 27/2022)
+            Kebijakan Privasi
           </Link>
           <Link href="/settings/privacy" className="hover:text-ink">
-            Hak Subjek Data (Pasal 10 &amp; 16)
+            Pengaturan Privasi &amp; Hak Data
           </Link>
         </div>
 

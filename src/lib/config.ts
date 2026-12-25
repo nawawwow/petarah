@@ -15,7 +15,7 @@ export const APP_CONFIG = {
   attributionText:
     "Data taksonomi okupasi berasal dari O*NET (U.S. Department of Labor/ETA) dan ESCO (European Commission), digunakan di bawah lisensi CC BY 4.0. Referensi lokal: BPS Sakernas Agustus 2025, Kemnaker Critical Occupation List (COL RI), data.kemdiktisaintek.go.id, dan aturan resmi SNPMB.",
   nonClinicalDisclaimerId:
-    "Petarah adalah alat bantu eksplorasi jurusan dan karier berbasis bukti (non-klinis). Hasil asesmen bukan diagnosis psikologis, tes IQ resmi, ataupun jaminan kelulusan SNBT/penempatan kerja sesuai UU No. 23 Tahun 2022.",
+    "Petarah adalah alat bantu eksplorasi jurusan dan karier berbasis bukti (non-klinis). Hasil asesmen bukan diagnosis psikologis, tes IQ resmi, ataupun jaminan kelulusan SNBT/penempatan kerja.",
 } as const;
 
 export function getUnlockPriceIdr(): number {

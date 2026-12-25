@@ -43,7 +43,7 @@ export default function AssessmentStartPage() {
     <div className="mx-auto max-w-2xl px-4 py-12 sm:px-8">
       <div className="petarah-card space-y-6 p-6 sm:p-8">
         <div className="space-y-2">
-          <Badge tone="info">Langkah 2 · Batasan Non-Klinis (UU 23/2022)</Badge>
+          <Badge tone="info">Langkah 2 · Batasan Non-Klinis</Badge>
           <h1 className="font-display text-2xl font-bold text-ink sm:text-3xl">
             Sebelum Memulai Asesmen 5 Lapisan
           </h1>

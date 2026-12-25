@@ -42,7 +42,7 @@ export default function WaitlistPage() {
           Petarah Fase 1 khusus usia 18 tahun ke atas
         </h1>
         <p className="text-sm text-ink-muted">
-          Sesuai UU PDP Pasal 25 mengenai data anak, kami{" "}
+          Demi melindungi data pribadi anak, kami{" "}
           <strong>tidak menyimpan tanggal lahir ataupun jawaban asesmen</strong>{" "}
           untuk pengunjung di bawah 18 tahun. Jika ingin diberi tahu saat jalur
           persetujuan orang tua (Fase 2) dibuka, kamu boleh menitipkan email
