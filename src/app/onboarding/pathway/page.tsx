@@ -142,7 +142,7 @@ export default function OnboardingPathwayPage() {
               }
               className="petarah-input"
             >
-              <option value="LOW">Terjangkau / Prioritas UKT Rendah &amp; Beasiswa</option>
+              <option value="LOW">Terjangkau (UKT rendah &amp; beasiswa)</option>
               <option value="MID">Menengah</option>
               <option value="HIGH">Tinggi</option>
               <option value="FLEXIBLE">Fleksibel</option>
