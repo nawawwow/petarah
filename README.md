@@ -3,7 +3,7 @@
 > **Peta arah menuju masa depan.**  
 > Evidence-based 5-layer career & university major/vocational matching platform for Indonesian young adults (Phase 1 MVP: ages 18–20, gap-year & prospective students).
 
-[![Status](https://img.shields.io/badge/status-pre--bootstrap-blue.svg)](#installation--quick-start)
+[![Status](https://img.shields.io/badge/status-mvp--local--ready-0f766e.svg)](#installation--quick-start)
 [![Phase](https://img.shields.io/badge/phase-MVP_v2.0_18+-0f766e.svg)](docs/prd/mvp-v2-gapyear.md)
 [![Stack](https://img.shields.io/badge/stack-Next.js_%7C_TypeScript_%7C_PostgreSQL-111827.svg)](docs/architecture/system-overview.md)
 [![Compliance](https://img.shields.io/badge/compliance-UU_PDP_%7C_CC_BY_4.0-475569.svg)](docs/reference/compliance-and-ethics.md)
@@ -44,7 +44,7 @@ flowchart LR
 
 ## Installation & Quick Start
 
-> This repository currently ships complete documentation and specifications before code scaffolding. Follow the full walkthrough in [docs/tutorials/01-local-setup-and-first-run.md](docs/tutorials/01-local-setup-and-first-run.md).
+> Start local PostgreSQL 16 via `docker compose up -d` (once Docker Desktop is running), then apply migrations and seed the `starter-v2026.12.1` dataset. Full walkthrough in [docs/tutorials/01-local-setup-and-first-run.md](docs/tutorials/01-local-setup-and-first-run.md).
 
 ```powershell
 # 1. Scaffold Next.js App Router inside this directory (keep docs/, AGENTS.md, README.md)
