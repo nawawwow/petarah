@@ -8,9 +8,6 @@ export function SiteFooter() {
         <div className="space-y-2">
           <p className="font-display text-base font-bold text-ink">petarah</p>
           <p className="text-sm text-ink-muted">{APP_CONFIG.tagline}</p>
-          <p className="font-mono text-xs text-ink-muted tabular-nums">
-            v{APP_CONFIG.scoringVersion} · Dataset {APP_CONFIG.datasetVersion}
-          </p>
         </div>
 
         <div className="flex flex-col gap-2 text-sm text-ink-muted">

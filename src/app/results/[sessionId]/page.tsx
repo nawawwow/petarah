@@ -256,9 +256,6 @@ function ResultsContent() {
               Keyakinan Profil:{" "}
               {data.confidence_level === "HIGH" ? "Tinggi" : "Rendah"}
             </Badge>
-            <span className="font-mono text-xs text-ink-muted tabular-nums">
-              v{data.scoring_version} · {data.dataset_version}
-            </span>
           </div>
           <h1 className="font-display text-3xl font-bold text-ink">
             Peta Jalur Kuliah &amp; Vokasi Kamu
