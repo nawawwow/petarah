@@ -41,8 +41,8 @@ export async function POST(request: Request) {
         saved_layers: {
           riasec: Boolean(existing.riasecJson),
           bigfive: Boolean(existing.bigfiveJson),
-          work_values: Boolean(existing.workValuesJson || existing.valuesWamJson),
-          wam: Boolean(existing.wamJson || existing.valuesWamJson),
+          work_values: Boolean(existing.workValuesJson),
+          wam: Boolean(existing.wamJson),
           adaptability: Boolean(existing.adaptabilityJson),
           academics: Boolean(existing.academicsJson),
         },

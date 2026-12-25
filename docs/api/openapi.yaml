@@ -159,7 +159,7 @@ paths:
       security: [{ cookieAuth: [] }]
       parameters:
         - { name: sessionId, in: path, required: true, schema: { type: string, format: uuid } }
-        - { name: layer, in: path, required: true, schema: { type: string, enum: [riasec, bigfive, work_values, wam, values_wam, adaptability, academics] } }
+        - { name: layer, in: path, required: true, schema: { type: string, enum: [riasec, bigfive, work_values, wam, adaptability, academics] } }
       requestBody:
         required: true
         content:

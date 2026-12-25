@@ -86,13 +86,10 @@ export async function buildStudentProfileFromDb(
 
   const riasecRaw = (session.riasecJson?.answers ?? {}) as Record<string, number>;
   const bigFiveRaw = (session.bigfiveJson?.answers ?? {}) as Record<string, number>;
-  const legacyValuesPayload = (session.valuesWamJson?.answers ?? {}) as {
-    workValues?: Record<string, number>;
-    wamWeights?: WamWeights;
-  };
-  const workValuesAnswers = (session.workValuesJson?.answers ??
-    legacyValuesPayload.workValues ??
-    {}) as Record<string, number>;
+  const workValuesAnswers = (session.workValuesJson?.answers ?? {}) as Record<
+    string,
+    number
+  >;
   const wamPayload = (session.wamJson?.answers ?? {}) as {
     wamWeights?: WamWeights;
     wamPoints?: { wealthPoints: number; autonomyPoints: number; meaningPoints: number };
@@ -103,7 +100,7 @@ export async function buildStudentProfileFromDb(
         autonomyW: wamPayload.wamPoints.autonomyPoints * 10,
         meaningW: wamPayload.wamPoints.meaningPoints * 10,
       }
-    : (wamPayload.wamWeights ?? legacyValuesPayload.wamWeights);
+    : wamPayload.wamWeights;
 
   const academicsRaw = (session.academicsJson?.answers ?? {}) as Record<
     string,
