@@ -144,6 +144,7 @@ textarea::placeholder {
   }
 }
 
+@layer components {
 .petarah-card {
   background-color: var(--color-surface);
   border: 1px solid var(--color-border-subtle);
@@ -204,7 +205,7 @@ textarea::placeholder {
   color: var(--color-ink);
   background-color: var(--color-surface);
   border: 1px solid var(--color-border-strong);
-  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
   cursor: pointer;
 }
 
@@ -225,6 +226,7 @@ textarea::placeholder {
   color: #FFFFFF;
   background-color: var(--color-danger);
   cursor: pointer;
+}
 }
 
 .tabular-nums {

@@ -16,6 +16,29 @@ test.describe("Petarah Phase 1 smoke & age-gate flows", () => {
       () => document.documentElement.scrollWidth > window.innerWidth + 1,
     );
     expect(overflow).toBe(false);
+
+    const clippedHeaderControls = await page.evaluate(() => {
+      const vw = window.innerWidth;
+      const items = Array.from(document.querySelectorAll("header a, header button"));
+      return items
+        .map((el) => {
+          const style = window.getComputedStyle(el);
+          if (style.display === "none" || style.visibility === "hidden") return null;
+          const rect = el.getBoundingClientRect();
+          if (rect.width === 0 || rect.height === 0) return null;
+          if (rect.right > vw + 0.5 || rect.left < -0.5) {
+            return {
+              text: el.textContent?.trim() || el.getAttribute("aria-label") || "",
+              left: rect.left,
+              right: rect.right,
+              vw,
+            };
+          }
+          return null;
+        })
+        .filter((x) => x !== null);
+    });
+    expect(clippedHeaderControls).toEqual([]);
   });
 
   test("AC-01.1: under-18 visitor redirects to /waitlist without creating a user session", async ({
