@@ -30,15 +30,31 @@ export function selectFivePathPortfolio(
 
   const usedPathways = new Set<string>();
   const usedOccupations = new Set<string>();
+  const usedPrograms = new Set<string>();
 
-  // 1. Slots 1-2: PRIMARY_FIT (distinct occupations)
+  const markUsed = (cand: ScoredCandidate) => {
+    usedPathways.add(cand.pathwayCode);
+    usedOccupations.add(cand.occupation.id);
+    usedPrograms.add(cand.studyProgram.id);
+  };
+
+  // 1. Slots 1-2: PRIMARY_FIT (distinct occupations, prefer distinct programs)
   const primaries: ScoredCandidate[] = [];
+  for (const cand of sortedCandidates) {
+    if (primaries.length === 2) break;
+    if (
+      !usedOccupations.has(cand.occupation.id) &&
+      !usedPrograms.has(cand.studyProgram.id)
+    ) {
+      primaries.push(cand);
+      markUsed(cand);
+    }
+  }
   for (const cand of sortedCandidates) {
     if (primaries.length === 2) break;
     if (!usedOccupations.has(cand.occupation.id)) {
       primaries.push(cand);
-      usedPathways.add(cand.pathwayCode);
-      usedOccupations.add(cand.occupation.id);
+      markUsed(cand);
     }
   }
 
@@ -52,14 +68,7 @@ export function selectFivePathPortfolio(
 
   // 2. Slots 3-4: ADJACENT_PIVOT (>= 40% skill overlap, different program family)
   const adjacents: ScoredCandidate[] = [];
-  for (const cand of sortedCandidates) {
-    if (adjacents.length === 2) break;
-    if (
-      usedPathways.has(cand.pathwayCode) ||
-      usedOccupations.has(cand.occupation.id)
-    ) {
-      continue;
-    }
+  const isAdjacentCandidate = (cand: ScoredCandidate): boolean => {
     const differentFamily = !primaryFamilies.has(
       cand.studyProgram.programFamily,
     );
@@ -70,14 +79,54 @@ export function selectFivePathPortfolio(
           cand.occupation.skillsTags,
         ) >= ADJACENT_MIN_SKILL_OVERLAP,
     );
-    if (differentFamily && hasOverlap) {
+    return differentFamily && hasOverlap;
+  };
+
+  // Pass 1: strict adjacent + distinct program
+  for (const cand of sortedCandidates) {
+    if (adjacents.length === 2) break;
+    if (
+      usedPathways.has(cand.pathwayCode) ||
+      usedOccupations.has(cand.occupation.id) ||
+      usedPrograms.has(cand.studyProgram.id)
+    ) {
+      continue;
+    }
+    if (isAdjacentCandidate(cand)) {
       adjacents.push(cand);
-      usedPathways.add(cand.pathwayCode);
-      usedOccupations.add(cand.occupation.id);
+      markUsed(cand);
     }
   }
 
-  // Fallback for sparse datasets so portfolio always reaches 2 adjacent slots
+  // Pass 2: strict adjacent, relax distinct program
+  for (const cand of sortedCandidates) {
+    if (adjacents.length === 2) break;
+    if (
+      usedPathways.has(cand.pathwayCode) ||
+      usedOccupations.has(cand.occupation.id)
+    ) {
+      continue;
+    }
+    if (isAdjacentCandidate(cand)) {
+      adjacents.push(cand);
+      markUsed(cand);
+    }
+  }
+
+  // Pass 3: sparse fallback, prefer distinct program
+  for (const cand of sortedCandidates) {
+    if (adjacents.length === 2) break;
+    if (
+      !usedPathways.has(cand.pathwayCode) &&
+      !usedOccupations.has(cand.occupation.id) &&
+      !usedPrograms.has(cand.studyProgram.id)
+    ) {
+      adjacents.push(cand);
+      markUsed(cand);
+    }
+  }
+
+  // Pass 4: sparse fallback, relax distinct program
   for (const cand of sortedCandidates) {
     if (adjacents.length === 2) break;
     if (
@@ -85,12 +134,11 @@ export function selectFivePathPortfolio(
       !usedOccupations.has(cand.occupation.id)
     ) {
       adjacents.push(cand);
-      usedPathways.add(cand.pathwayCode);
-      usedOccupations.add(cand.occupation.id);
+      markUsed(cand);
     }
   }
 
-  // 3. Slot 5: LONG_TAIL (non-top-10 popular, S_total >= 60, fallback with note)
+  // 3. Slot 5: LONG_TAIL (non-top-10 popular, S_total >= 60, prefer distinct program)
   const nonTop10Eligible = sortedCandidates.filter(
     (c) =>
       !usedPathways.has(c.pathwayCode) &&
@@ -99,17 +147,32 @@ export function selectFivePathPortfolio(
   );
 
   let longTail = nonTop10Eligible.find(
-    (c) => c.totalScore >= LONG_TAIL_MIN_SCORE,
+    (c) =>
+      c.totalScore >= LONG_TAIL_MIN_SCORE &&
+      !usedPrograms.has(c.studyProgram.id),
   );
   let longTailNote: PortfolioNote = null;
 
+  if (!longTail) {
+    longTail = nonTop10Eligible.find(
+      (c) => c.totalScore >= LONG_TAIL_MIN_SCORE,
+    );
+  }
+
   if (!longTail && nonTop10Eligible.length > 0) {
-    longTail = nonTop10Eligible[0];
+    longTail =
+      nonTop10Eligible.find((c) => !usedPrograms.has(c.studyProgram.id)) ??
+      nonTop10Eligible[0];
     longTailNote = "BEST_AVAILABLE_EXPLORATION";
   }
 
   if (!longTail) {
-    longTail = sortedCandidates.find((c) => !usedPathways.has(c.pathwayCode));
+    longTail =
+      sortedCandidates.find(
+        (c) =>
+          !usedPathways.has(c.pathwayCode) &&
+          !usedPrograms.has(c.studyProgram.id),
+      ) ?? sortedCandidates.find((c) => !usedPathways.has(c.pathwayCode));
     longTailNote = "BEST_AVAILABLE_EXPLORATION";
   }
 
@@ -129,12 +192,26 @@ export function selectFivePathPortfolio(
       adjacents[0].pathwayCode,
       longTail.pathwayCode,
     ]);
-    const vocationalReplacement = sortedCandidates.find(
-      (c) =>
-        isAppliedDegree(c) &&
-        !keepCodes.has(c.pathwayCode) &&
-        c.totalScore >= VOCATIONAL_SWAP_MIN_SCORE,
-    );
+    const keepPrograms = new Set([
+      primaries[0].studyProgram.id,
+      primaries[1].studyProgram.id,
+      adjacents[0].studyProgram.id,
+      longTail.studyProgram.id,
+    ]);
+    const vocationalReplacement =
+      sortedCandidates.find(
+        (c) =>
+          isAppliedDegree(c) &&
+          !keepCodes.has(c.pathwayCode) &&
+          !keepPrograms.has(c.studyProgram.id) &&
+          c.totalScore >= VOCATIONAL_SWAP_MIN_SCORE,
+      ) ??
+      sortedCandidates.find(
+        (c) =>
+          isAppliedDegree(c) &&
+          !keepCodes.has(c.pathwayCode) &&
+          c.totalScore >= VOCATIONAL_SWAP_MIN_SCORE,
+      );
     if (vocationalReplacement) {
       adjacents[1] = vocationalReplacement;
     }

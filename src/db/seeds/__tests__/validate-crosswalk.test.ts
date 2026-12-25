@@ -130,6 +130,7 @@ describe("starter crosswalk seed integrity", () => {
     });
 
     expect(result.items).toHaveLength(5);
+    expect(new Set(result.items.map((i) => i.studyProgram.id)).size).toBe(5);
     expect(result.items[4].slotType).toBe("LONG_TAIL");
     expect(result.items[4].studyProgram.isTop10PopularNational).toBe(false);
     expect(result.items[0].marketDataStatus).toBe("PARTIAL_NO_LOCAL_PAY");
