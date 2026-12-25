@@ -14,8 +14,8 @@ export interface OtpAdapter {
 
 const PURPOSE_LABEL_ID: Readonly<Record<OtpPurpose, string>> = {
   LOGIN: "Masuk ke Petarah",
-  EXPORT: "Verifikasi Unduh Data (UU PDP Pasal 16)",
-  DELETE: "Verifikasi Hapus Akun Permanen (UU PDP Pasal 16)",
+  EXPORT: "Verifikasi Unduh Data Pribadi",
+  DELETE: "Verifikasi Hapus Akun Permanen",
 };
 
 const consoleOtpAdapter: OtpAdapter = {

@@ -59,7 +59,7 @@ export async function POST(request: Request) {
         scores_hidden: body.hide_automated_scores,
         scoring_formula_ref: "/methodology",
         message:
-          "Keberatan pemrofilan otomatis sesuai UU PDP Pasal 10 telah dicatat. Tim Petarah akan meninjau tiket ini.",
+          "Keberatan pemrofilan otomatis telah dicatat. Tim Petarah akan meninjau tiket ini.",
       },
       { status: 201 },
     );

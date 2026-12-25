@@ -10,7 +10,8 @@ test.describe("Petarah Phase 1 smoke & age-gate flows", () => {
     ).toBeVisible();
     const footer = page.getByRole("contentinfo");
     await expect(footer.getByText(/CC BY 4\.0/i)).toBeVisible();
-    await expect(footer.getByText(/UU No\. 23 Tahun 2022/i)).toBeVisible();
+    await expect(footer.getByText(/bukan diagnosis psikologis/i)).toBeVisible();
+    await expect(footer.getByText(/\bUU\b|\bPasal\s+\d+/i)).toHaveCount(0);
 
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth + 1,
@@ -72,7 +73,7 @@ test.describe("Petarah Phase 1 smoke & age-gate flows", () => {
     expect(json.code).toBe("UNAUTHORIZED");
   });
 
-  test("AC-03.1: start button remains locked until UU 23/2022 disclaimer is acknowledged", async ({
+  test("AC-03.1: start button remains locked until non-clinical disclaimer is acknowledged", async ({
     page,
   }) => {
     await page.goto("/assessment/start");
