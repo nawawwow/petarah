@@ -170,7 +170,7 @@ export function buildPetarahSummaryPdf(
 
         <Text style={styles.heading}>Portofolio 5 Jalur Rekomendasi</Text>
         {props.pathways.map((item) => (
-          <View key={`${item.rank}-${item.programName}`} style={styles.card}>
+          <View key={`${item.rank}-${item.programName}`} style={styles.card} wrap={false}>
             <Text style={styles.badge}>
               #{item.rank} · {SLOT_LABELS[item.slotType] ?? item.slotType} ·{" "}
               {item.degreeLevel}
@@ -206,7 +206,7 @@ export function buildPetarahSummaryPdf(
           </Text>
         ) : (
           props.missions.slice(0, 9).map((m, idx) => (
-            <View key={`${m.pillar}-${idx}`} style={styles.missionRow}>
+            <View key={`${m.pillar}-${idx}`} style={styles.missionRow} wrap={false}>
               <View style={{ flex: 1, paddingRight: 8 }}>
                 <Text>
                   [{m.pillar}] {m.title}
@@ -220,7 +220,7 @@ export function buildPetarahSummaryPdf(
           ))
         )}
 
-        <View style={styles.disclaimer}>
+        <View style={styles.disclaimer} wrap={false}>
           <Text>{APP_CONFIG.nonClinicalDisclaimerId}</Text>
           <Text style={{ marginTop: 4 }}>{APP_CONFIG.attributionText}</Text>
         </View>
