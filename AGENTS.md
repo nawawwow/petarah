@@ -2,7 +2,7 @@
 
 Operational guide for AI coding agents working on **Petarah** (Phase 1 MVP: 5-layer future-job fit & major/vocational pathway platform for Indonesian young adults aged 18–20).
 
-> **Repository Status:** Greenfield (pre-bootstrap documentation phase; `package.json` is created during initial scaffolding in `docs/tutorials/01-local-setup-and-first-run.md`). Update command verification after scaffolding.
+> **Repository Status:** Phase 1 MVP (`M1–M8`) vertical implemented locally (Next.js 16.5.3, Drizzle 15-table schema + migration, `starter-v2026.12.1` seeds, all 20 `/api/v1` routes, `DESIGN.md` UI, unit/fairness tests, and Playwright smoke tests). Start PostgreSQL 16 via `docker compose up -d` for live migrations, seeding, and authenticated E2E testing.
 
 ## Overview & Tech Stack
 
