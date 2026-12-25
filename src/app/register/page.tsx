@@ -9,7 +9,6 @@ import { APP_CONFIG } from "@/lib/config";
 export default function RegisterPage() {
   const router = useRouter();
   const [step, setStep] = useState<"register" | "otp">("register");
-  const [dob, setDob] = useState("");
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
   const [otp, setOtp] = useState("");
@@ -17,8 +16,11 @@ export default function RegisterPage() {
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
 
-  async function handleRegister(e: FormEvent) {
+  async function handleRegister(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    const submittedDob = String(formData.get("dob") ?? "").trim();
+    const submittedEmail = String(formData.get("email") ?? "").trim();
     setError(null);
     setInfo(null);
     setLoading(true);
@@ -26,7 +28,7 @@ export default function RegisterPage() {
       const ageRes = await fetch("/api/v1/auth/age-check", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ date_of_birth: dob }),
+        body: JSON.stringify({ date_of_birth: submittedDob }),
       });
       const ageData = (await ageRes.json()) as {
         eligible?: boolean;
@@ -45,8 +47,8 @@ export default function RegisterPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          email,
-          date_of_birth: dob,
+          email: submittedEmail,
+          date_of_birth: submittedDob,
           consent_accepted: consent,
           consent_version: APP_CONFIG.consentVersion,
         }),
@@ -59,6 +61,7 @@ export default function RegisterPage() {
         setError(regData.detail ?? "Gagal mendaftar. Periksa kembali isian Anda.");
         return;
       }
+      setEmail(submittedEmail);
       setInfo(
         "Kode OTP 6 digit telah dikirim. Pada mode pengembangan lokal (OTP_PROVIDER=console), cek terminal server Next.js.",
       );
@@ -136,10 +139,10 @@ export default function RegisterPage() {
               </label>
               <input
                 id="dob"
+                name="dob"
                 type="date"
                 required
-                value={dob}
-                onChange={(e) => setDob(e.target.value)}
+                defaultValue=""
                 className="petarah-input"
               />
             </div>
@@ -150,11 +153,11 @@ export default function RegisterPage() {
               </label>
               <input
                 id="email"
+                name="email"
                 type="email"
                 required
                 placeholder="nama@email.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                defaultValue=""
                 className="petarah-input"
               />
             </div>

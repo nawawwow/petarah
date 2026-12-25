@@ -44,11 +44,15 @@ test.describe("Petarah Phase 1 smoke & age-gate flows", () => {
   test("AC-01.1: under-18 visitor redirects to /waitlist without creating a user session", async ({
     page,
   }) => {
-    await page.goto("/register");
-    await page.getByLabel("Tanggal Lahir").fill("2012-06-15");
+    await page.goto("/register", { waitUntil: "networkidle" });
+    const dobInput = page.getByLabel("Tanggal Lahir");
+    await dobInput.fill("2012-06-15");
     await page.getByLabel("Alamat Email").fill("adik@example.com");
     await page.getByRole("checkbox").check();
-    await page.getByRole("button", { name: /Lanjutkan & Kirim OTP/i }).click();
+    const submitBtn = page.getByRole("button", { name: /Lanjutkan & Kirim OTP/i });
+    await expect(dobInput).toHaveValue("2012-06-15");
+    await expect(submitBtn).toBeEnabled();
+    await submitBtn.click();
 
     await expect(page).toHaveURL(/\/waitlist$/);
     await expect(

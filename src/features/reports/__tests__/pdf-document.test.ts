@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { buildPetarahSummaryPdf } from "../pdf-document";
 
 describe("buildPetarahSummaryPdf", () => {
-  it("renders a valid PDF buffer under 2 MB with 5 pathways and 3 mission labels", async () => {
+  it("renders a valid PDF buffer under 2 MB with 5 pathways and 9 mission labels", async () => {
     const doc = buildPetarahSummaryPdf({
       generatedAt: "25 Desember 2026",
       scoringVersion: "2.0.0",
@@ -90,8 +90,44 @@ describe("buildPetarahSummaryPdf", () => {
         {
           pillar: "EXPERIENCE",
           title: "Mini-proyek 1-2 minggu berbantuan AI kritis",
-          pathwayLabel: "Sains Data - Insinyur Data",
+          pathwayLabel: "Teknik Informatika - Spesialis Keamanan Informasi",
           status: "IN_PROGRESS",
+        },
+        {
+          pillar: "THINK",
+          title: "Cek biaya, akreditasi & jalur masuk kampus",
+          pathwayLabel: "Teknik Informatika - Spesialis Keamanan Informasi",
+          status: "TODO",
+        },
+        {
+          pillar: "EXPLORE",
+          title: "Wawancara 1 praktisi bidang pilihan",
+          pathwayLabel: "Sains Data - Insinyur Data",
+          status: "TODO",
+        },
+        {
+          pillar: "EXPERIENCE",
+          title: "Mini-proyek 1-2 minggu berbantuan AI kritis",
+          pathwayLabel: "Sains Data - Insinyur Data",
+          status: "TODO",
+        },
+        {
+          pillar: "THINK",
+          title: "Cek biaya, akreditasi & jalur masuk kampus",
+          pathwayLabel: "Sains Data - Insinyur Data",
+          status: "TODO",
+        },
+        {
+          pillar: "EXPLORE",
+          title: "Wawancara 1 praktisi bidang pilihan",
+          pathwayLabel: "D4 Rekayasa Jaringan - Teknisi Jaringan Industri",
+          status: "TODO",
+        },
+        {
+          pillar: "EXPERIENCE",
+          title: "Mini-proyek 1-2 minggu berbantuan AI kritis",
+          pathwayLabel: "D4 Rekayasa Jaringan - Teknisi Jaringan Industri",
+          status: "TODO",
         },
         {
           pillar: "THINK",
@@ -107,11 +143,14 @@ describe("buildPetarahSummaryPdf", () => {
     expect(buffer.byteLength).toBeLessThan(2 * 1024 * 1024);
   });
 
-  it("does not contain unsupported arrow or inequality glyphs in pdf-document.tsx", () => {
+  it("does not contain unsupported arrow or inequality glyphs and disables page-break splits", () => {
     const source = readFileSync(
       resolve(process.cwd(), "src/features/reports/pdf-document.tsx"),
       "utf8",
     );
     expect(source).not.toMatch(/[\u2192\u2264\u2265]/);
+    expect(source).toContain("style={styles.card} wrap={false}");
+    expect(source).toContain("style={styles.missionRow} wrap={false}");
+    expect(source).toContain("style={styles.disclaimer} wrap={false}");
   });
 });
