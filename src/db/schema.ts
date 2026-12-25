@@ -251,7 +251,6 @@ export const assessmentSessions = pgTable(
     }).notNull(),
     riasecJson: jsonb("riasec_json").$type<Record<string, unknown>>(),
     bigfiveJson: jsonb("bigfive_json").$type<Record<string, unknown>>(),
-    valuesWamJson: jsonb("values_wam_json").$type<Record<string, unknown>>(),
     workValuesJson: jsonb("work_values_json").$type<Record<string, unknown>>(),
     wamJson: jsonb("wam_json").$type<Record<string, unknown>>(),
     adaptabilityJson: jsonb("adaptability_json").$type<

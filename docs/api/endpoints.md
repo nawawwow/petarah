@@ -33,7 +33,7 @@ All endpoints enforce HTTPS in production, JSON content types, Zod input validat
 | `POST` | `/api/v1/auth/logout` | User | Revoke current session and clear `petarah_session` cookie |
 | `PUT` | `/api/v1/admissions/profile` | User | Save gap-year profile & compute `SNPMB 2027` eligibility |
 | `POST` | `/api/v1/assessments/sessions` | User | Start or resume 6-step assessment (`disclaimer_accepted` required) |
-| `PATCH` | `/api/v1/assessments/sessions/{sessionId}/layers/{layer}` | User | Auto-save section payload (`riasec`, `bigfive`, `work_values`, `wam`, `adaptability`, `academics`; legacy `values_wam` supported) |
+| `PATCH` | `/api/v1/assessments/sessions/{sessionId}/layers/{layer}` | User | Auto-save section payload (`riasec`, `bigfive`, `work_values`, `wam`, `adaptability`, `academics`) |
 | `POST` | `/api/v1/recommendations/compute` | User | Run deterministic Weighted MCDA engine (`scoring_version = "2.0.0"`) |
 | `GET` | `/api/v1/recommendations/{sessionId}` | User | Fetch 5-path portfolio (respects `FREE` vs `PAID` lock and `is_hidden`) |
 | `PATCH` | `/api/v1/recommendations/{sessionId}/items/{itemId}` | User | Toggle `is_saved` bookmark on an unlocked pathway card |

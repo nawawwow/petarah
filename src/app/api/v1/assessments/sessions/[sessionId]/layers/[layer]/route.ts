@@ -11,7 +11,6 @@ const layerParamSchema = z.enum([
   "bigfive",
   "work_values",
   "wam",
-  "values_wam",
   "adaptability",
   "academics",
 ]);
@@ -47,7 +46,7 @@ export async function PATCH(
       throw Errors.notFound("Sesi asesmen tidak ditemukan.");
     }
 
-    if (layer === "wam" || layer === "values_wam") {
+    if (layer === "wam") {
       const wamWeights = body.answers.wamWeights as
         | { wealthW?: number; autonomyW?: number; meaningW?: number }
         | undefined;
@@ -85,7 +84,7 @@ export async function PATCH(
             "WAM_SUM_INVALID",
           );
         }
-      } else if (layer === "wam") {
+      } else {
         throw Errors.badRequest(
           "Isi alokasi poin atau bobot W-A-M terlebih dahulu.",
           "WAM_SUM_INVALID",
@@ -98,10 +97,7 @@ export async function PATCH(
     );
 
     const detectedFlags =
-      layer === "work_values" ||
-      layer === "wam" ||
-      layer === "values_wam" ||
-      layer === "academics"
+      layer === "work_values" || layer === "wam" || layer === "academics"
         ? []
         : detectSectionQualityFlags(numericAnswers, body.item_durations_ms);
 
@@ -126,11 +122,9 @@ export async function PATCH(
             ? { workValuesJson: layerPayload }
             : layer === "wam"
               ? { wamJson: layerPayload }
-              : layer === "values_wam"
-                ? { valuesWamJson: layerPayload }
-                : layer === "adaptability"
-                  ? { adaptabilityJson: layerPayload }
-                  : { academicsJson: layerPayload };
+              : layer === "adaptability"
+                ? { adaptabilityJson: layerPayload }
+                : { academicsJson: layerPayload };
 
     await db
       .update(assessmentSessions)
