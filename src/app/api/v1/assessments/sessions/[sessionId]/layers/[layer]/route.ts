@@ -9,6 +9,8 @@ import { detectSectionQualityFlags, validateWamWeights } from "@/lib/scoring";
 const layerParamSchema = z.enum([
   "riasec",
   "bigfive",
+  "work_values",
+  "wam",
   "values_wam",
   "adaptability",
   "academics",
@@ -45,16 +47,37 @@ export async function PATCH(
       throw Errors.notFound("Sesi asesmen tidak ditemukan.");
     }
 
-    if (layer === "values_wam") {
-      const wam = body.answers.wamWeights as
+    if (layer === "wam" || layer === "values_wam") {
+      const wamWeights = body.answers.wamWeights as
         | { wealthW?: number; autonomyW?: number; meaningW?: number }
         | undefined;
-      if (wam) {
+      const wamPoints = body.answers.wamPoints as
+        | { wealthPoints?: number; autonomyPoints?: number; meaningPoints?: number }
+        | undefined;
+
+      if (wamPoints) {
+        const pts = [
+          wamPoints.wealthPoints,
+          wamPoints.autonomyPoints,
+          wamPoints.meaningPoints,
+        ];
+        if (
+          pts.some(
+            (p) => typeof p !== "number" || !Number.isInteger(p) || p < 0 || p > 10,
+          ) ||
+          pts.reduce<number>((sum, p) => sum + (p ?? 0), 0) !== 10
+        ) {
+          throw Errors.badRequest(
+            "Total alokasi poin W-A-M harus tepat 10 poin (bilangan bulat 0–10).",
+            "WAM_SUM_INVALID",
+          );
+        }
+      } else if (wamWeights) {
         try {
           validateWamWeights({
-            wealthW: Number(wam.wealthW),
-            autonomyW: Number(wam.autonomyW),
-            meaningW: Number(wam.meaningW),
+            wealthW: Number(wamWeights.wealthW),
+            autonomyW: Number(wamWeights.autonomyW),
+            meaningW: Number(wamWeights.meaningW),
           });
         } catch (err) {
           throw Errors.badRequest(
@@ -62,6 +85,11 @@ export async function PATCH(
             "WAM_SUM_INVALID",
           );
         }
+      } else if (layer === "wam") {
+        throw Errors.badRequest(
+          "Isi alokasi poin atau bobot W-A-M terlebih dahulu.",
+          "WAM_SUM_INVALID",
+        );
       }
     }
 
@@ -70,7 +98,10 @@ export async function PATCH(
     );
 
     const detectedFlags =
-      layer === "values_wam" || layer === "academics"
+      layer === "work_values" ||
+      layer === "wam" ||
+      layer === "values_wam" ||
+      layer === "academics"
         ? []
         : detectSectionQualityFlags(numericAnswers, body.item_durations_ms);
 
@@ -91,11 +122,15 @@ export async function PATCH(
         ? { riasecJson: layerPayload }
         : layer === "bigfive"
           ? { bigfiveJson: layerPayload }
-          : layer === "values_wam"
-            ? { valuesWamJson: layerPayload }
-            : layer === "adaptability"
-              ? { adaptabilityJson: layerPayload }
-              : { academicsJson: layerPayload };
+          : layer === "work_values"
+            ? { workValuesJson: layerPayload }
+            : layer === "wam"
+              ? { wamJson: layerPayload }
+              : layer === "values_wam"
+                ? { valuesWamJson: layerPayload }
+                : layer === "adaptability"
+                  ? { adaptabilityJson: layerPayload }
+                  : { academicsJson: layerPayload };
 
     await db
       .update(assessmentSessions)
