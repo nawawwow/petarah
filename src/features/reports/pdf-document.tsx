@@ -26,6 +26,7 @@ export interface PdfPathwayRow {
 export interface PdfMissionRow {
   pillar: string;
   title: string;
+  pathwayLabel?: string;
   status: string;
 }
 
@@ -58,6 +59,8 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: 700,
     color: "#0F766E",
+    lineHeight: 1.25,
+    marginBottom: 4,
   },
   subtitle: {
     fontSize: 10,
@@ -173,7 +176,7 @@ export function buildPetarahSummaryPdf(
               {item.degreeLevel}
             </Text>
             <Text style={styles.cardTitle}>
-              {item.programName} → {item.occupationTitle} ({item.totalScore.toFixed(2)})
+              {item.programName} - {item.occupationTitle} ({item.totalScore.toFixed(2)})
             </Text>
             <Text style={styles.cardMeta}>
               Ketahanan AI: {item.aiBandLabel} · Perisai aktif:{" "}
@@ -204,9 +207,14 @@ export function buildPetarahSummaryPdf(
         ) : (
           props.missions.slice(0, 9).map((m, idx) => (
             <View key={`${m.pillar}-${idx}`} style={styles.missionRow}>
-              <Text>
-                [{m.pillar}] {m.title}
-              </Text>
+              <View style={{ flex: 1, paddingRight: 8 }}>
+                <Text>
+                  [{m.pillar}] {m.title}
+                </Text>
+                {m.pathwayLabel ? (
+                  <Text style={styles.cardMeta}>{m.pathwayLabel}</Text>
+                ) : null}
+              </View>
               <Text>{m.status}</Text>
             </View>
           ))
