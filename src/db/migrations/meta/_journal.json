@@ -15,6 +15,13 @@
       "when": 1798190390457,
       "tag": "0001_unusual_havok",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798191278394,
+      "tag": "0002_romantic_karma",
+      "breakpoints": true
     }
   ]
 }
