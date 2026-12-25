@@ -76,6 +76,7 @@ function ResultsContent() {
   const { sessionId } = useParams<{ sessionId: string }>();
   const [data, setData] = useState<PortfolioDto | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [unlockBusy, setUnlockBusy] = useState(false);
 
@@ -126,22 +127,30 @@ function ResultsContent() {
   }, [sessionId]);
 
   async function toggleSave(item: PortfolioItemDto) {
-    const res = await fetch(
-      `/api/v1/recommendations/${sessionId}/items/${item.item_id}`,
-      {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ is_saved: !item.is_saved }),
-      },
-    );
-    if (res.ok) {
+    setActionError(null);
+    try {
+      const res = await fetch(
+        `/api/v1/recommendations/${sessionId}/items/${item.item_id}`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ is_saved: !item.is_saved }),
+        },
+      );
+      if (!res.ok) {
+        const json = (await res.json().catch(() => ({}))) as { detail?: string };
+        setActionError(json.detail ?? "Gagal menyimpan status jalur.");
+        return;
+      }
       await refreshPortfolio();
+    } catch {
+      setActionError("Koneksi terganggu saat menyimpan jalur.");
     }
   }
 
   async function mockUnlockCheckout() {
     setUnlockBusy(true);
-    setError(null);
+    setActionError(null);
     try {
       const orderRes = await fetch("/api/v1/orders", {
         method: "POST",
@@ -153,7 +162,7 @@ function ResultsContent() {
         detail?: string;
       };
       if (!orderRes.ok || !orderData.provider_ref) {
-        setError(orderData.detail ?? "Gagal membuat pesanan checkout.");
+        setActionError(orderData.detail ?? "Gagal membuat pesanan checkout.");
         return;
       }
 
@@ -168,12 +177,12 @@ function ResultsContent() {
       });
       if (!hookRes.ok) {
         const hookErr = (await hookRes.json()) as { detail?: string };
-        setError(hookErr.detail ?? "Verifikasi webhook pembayaran gagal.");
+        setActionError(hookErr.detail ?? "Verifikasi webhook pembayaran gagal.");
         return;
       }
       await refreshPortfolio();
     } catch {
-      setError("Gagal memproses checkout simulasi.");
+      setActionError("Gagal memproses checkout simulasi.");
     } finally {
       setUnlockBusy(false);
     }
@@ -181,25 +190,33 @@ function ResultsContent() {
 
   async function runSimulation() {
     if (simWam.wealth + simWam.autonomy + simWam.meaning !== 100) return;
-    const res = await fetch(`/api/v1/recommendations/${sessionId}/simulate`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        wealth_w: simWam.wealth,
-        autonomy_w: simWam.autonomy,
-        meaning_w: simWam.meaning,
-      }),
-    });
-    if (res.ok) {
+    setActionError(null);
+    try {
+      const res = await fetch(`/api/v1/recommendations/${sessionId}/simulate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          wealth_w: simWam.wealth,
+          autonomy_w: simWam.autonomy,
+          meaning_w: simWam.meaning,
+        }),
+      });
       const json = (await res.json()) as {
-        items: Array<{
+        detail?: string;
+        items?: Array<{
           rank: number;
           program_name_id: string;
           occupation_title_id: string;
           total_score: number;
         }>;
       };
+      if (!res.ok || !json.items) {
+        setActionError(json.detail ?? "Gagal menjalankan simulasi What-If.");
+        return;
+      }
       setSimResults(json.items);
+    } catch {
+      setActionError("Koneksi terganggu saat menjalankan simulasi.");
     }
   }
 
@@ -284,6 +301,22 @@ function ResultsContent() {
         </div>
       </header>
 
+      {actionError ? (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-danger bg-danger-soft p-3 text-sm text-danger"
+        >
+          <span>{actionError}</span>
+          <button
+            type="button"
+            onClick={() => setActionError(null)}
+            className="rounded-[6px] border border-danger px-2.5 py-1 text-xs font-semibold hover:bg-surface"
+          >
+            Tutup
+          </button>
+        </div>
+      ) : null}
+
       {data.is_hidden ? (
         <div className="petarah-card space-y-2 p-6">
           <Badge tone="info">UU PDP Pasal 10 Aktif</Badge>
@@ -302,6 +335,29 @@ function ResultsContent() {
         <div className="space-y-5 lg:col-span-8">
           {data.items.map((item) => {
             const slotMeta = SLOT_BADGE[item.slot_type];
+            if (data.is_hidden || item.hidden_by_objection) {
+              return (
+                <div key={item.item_id} className="petarah-card space-y-2 p-6">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge tone="neutral">
+                      #{item.rank} · {slotMeta.label}
+                    </Badge>
+                    <Badge tone="info">Disembunyikan (Pasal 10)</Badge>
+                  </div>
+                  <p className="text-sm text-ink-muted">
+                    Skor otomatis disembunyikan sesuai keberatan UU PDP Pasal
+                    10. Anda tetap dapat membaca rumus terbuka di{" "}
+                    <Link
+                      href="/methodology"
+                      className="font-semibold text-primary underline"
+                    >
+                      Metodologi
+                    </Link>
+                    .
+                  </p>
+                </div>
+              );
+            }
             if (!item.is_unlocked || !item.occupation || !item.breakdown) {
               return (
                 <div
@@ -469,7 +525,7 @@ function ResultsContent() {
                   type="range"
                   min={0}
                   max={100}
-                  disabled={!data.is_paid}
+                  disabled={!data.is_paid || data.is_hidden}
                   value={simWam[k]}
                   onChange={(e) =>
                     setSimWam((p) => ({ ...p, [k]: Number(e.target.value) }))
@@ -487,7 +543,12 @@ function ResultsContent() {
               Total: {simSum}% / 100%
             </p>
 
-            {data.is_paid ? (
+            {data.is_hidden ? (
+              <p className="rounded-[10px] border border-border-subtle bg-canvas p-3 text-xs text-ink-muted">
+                Simulasi otomatis dinonaktifkan karena skor otomatis sedang
+                disembunyikan sesuai keberatan UU PDP Pasal 10.
+              </p>
+            ) : data.is_paid ? (
               <button
                 type="button"
                 disabled={simSum !== 100}
