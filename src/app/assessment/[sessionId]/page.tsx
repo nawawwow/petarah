@@ -9,31 +9,110 @@ import {
   LIKERT_SCALE_OPTIONS,
   READINESS_ITEMS,
   RIASEC_ITEMS,
+  WAM_DIMENSIONS,
   WORK_VALUES_ITEMS,
+  type MultipleChoiceQuestion,
 } from "@/features/assessment/items";
 
 type LayerKey =
   | "riasec"
   | "bigfive"
-  | "values_wam"
+  | "work_values"
+  | "wam"
   | "adaptability"
   | "academics";
 
 const LAYER_ORDER: readonly LayerKey[] = [
   "riasec",
   "bigfive",
-  "values_wam",
+  "work_values",
+  "wam",
   "adaptability",
   "academics",
 ];
 
 const LAYER_TITLES: Readonly<Record<LayerKey, string>> = {
-  riasec: "1/5 · Minat Vokasional (RIASEC)",
-  bigfive: "2/5 · Gaya Kerja & Kepribadian (Big Five)",
-  values_wam: "3/5 · Nilai Kerja & Prioritas W-A-M",
-  adaptability: "4/5 · Kesiapan Eksplorasi (Di Luar Bobot Skor)",
-  academics: "5/5 · Kekuatan Klaster Akademik & Praktik",
+  riasec: "1/6 · Minat Vokasional (RIASEC)",
+  bigfive: "2/6 · Gaya Kerja & Kepribadian (Big Five)",
+  work_values: "3/6 · Nilai Kerja",
+  wam: "4/6 · Prioritas Tujuan Karier (W-A-M)",
+  adaptability: "5/6 · Kesiapan Eksplorasi (Di Luar Bobot Skor)",
+  academics: "6/6 · Kekuatan Klaster Akademik & Praktik",
 };
+
+const WAM_TOTAL_POINTS = 10;
+
+function MultipleChoiceSection<TDimension extends string>({
+  heading,
+  description,
+  questions,
+  answers,
+  onSelect,
+}: {
+  heading: string;
+  description: string;
+  questions: readonly MultipleChoiceQuestion<TDimension>[];
+  answers: Record<string, number>;
+  onSelect: (key: TDimension, score: number) => void;
+}) {
+  return (
+    <div className="space-y-4">
+      <div className="space-y-1">
+        <h2 className="font-display text-lg font-semibold text-ink">{heading}</h2>
+        <p className="text-sm text-ink-muted">{description}</p>
+      </div>
+      <div className="divide-y divide-border-subtle">
+        {questions.map((question, idx) => {
+          const selected = answers[question.key];
+          return (
+            <fieldset key={question.key} className="py-5 first:pt-2 last:pb-0">
+              <legend className="text-sm font-semibold text-ink">
+                <span className="mr-2 font-mono text-xs text-ink-muted tabular-nums">
+                  {idx + 1}.
+                </span>
+                {question.titleId}
+              </legend>
+              <p className="mt-1 text-sm text-ink-muted">{question.promptId}</p>
+              <div className="mt-3 grid gap-2">
+                {question.options.map((opt) => {
+                  const active = selected === opt.score;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() => onSelect(question.key, opt.score)}
+                      className={`flex min-h-[44px] w-full items-start gap-3 rounded-[10px] border px-4 py-3 text-left text-sm transition ${
+                        active
+                          ? "border-primary bg-primary-soft text-ink font-medium"
+                          : "border-border-strong bg-surface text-ink hover:bg-canvas"
+                      }`}
+                    >
+                      <span
+                        className={`mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
+                          active
+                            ? "border-primary bg-primary"
+                            : "border-border-strong bg-surface"
+                        }`}
+                        aria-hidden="true"
+                      >
+                        {active ? (
+                          <span className="h-1.5 w-1.5 rounded-full bg-on-primary" />
+                        ) : null}
+                      </span>
+                      <span>{opt.labelId}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 function AssessmentSessionContent() {
   const { sessionId } = useParams<{ sessionId: string }>();
@@ -44,23 +123,14 @@ function AssessmentSessionContent() {
 
   const [riasecAnswers, setRiasecAnswers] = useState<Record<string, number>>({});
   const [bigFiveAnswers, setBigFiveAnswers] = useState<Record<string, number>>({});
-  const [workValues, setWorkValues] = useState<Record<string, number>>({
-    achievement: 4,
-    independence: 3,
-    recognition: 3,
-    relationships: 3,
-    support: 4,
-    workingConditions: 4,
+  const [workValues, setWorkValues] = useState<Record<string, number>>({});
+  const [wamPoints, setWamPoints] = useState({
+    wealthPoints: 0,
+    autonomyPoints: 0,
+    meaningPoints: 0,
   });
-  const [wam, setWam] = useState({ wealthW: 34, autonomyW: 33, meaningW: 33 });
   const [readinessAnswers, setReadinessAnswers] = useState<Record<string, number>>({});
-  const [academics, setAcademics] = useState<Record<string, number>>({
-    math: 3,
-    science: 3,
-    language: 3,
-    social: 3,
-    technical: 3,
-  });
+  const [academics, setAcademics] = useState<Record<string, number>>({});
 
   const lastClickRef = useRef<number | null>(null);
   const durationsRef = useRef<number[]>([]);
@@ -69,7 +139,11 @@ function AssessmentSessionContent() {
   const [error, setError] = useState<string | null>(null);
   const [softWarning, setSoftWarning] = useState<string[] | null>(null);
 
-  const wamTotal = wam.wealthW + wam.autonomyW + wam.meaningW;
+  const usedWamPoints =
+    wamPoints.wealthPoints +
+    wamPoints.autonomyPoints +
+    wamPoints.meaningPoints;
+  const remainingWamPoints = WAM_TOTAL_POINTS - usedWamPoints;
 
   function recordDuration() {
     const now = Date.now();
@@ -80,23 +154,33 @@ function AssessmentSessionContent() {
     lastClickRef.current = now;
   }
 
-  function normalizeWam() {
-    const sum = wam.wealthW + wam.autonomyW + wam.meaningW;
-    if (sum === 0) {
-      setWam({ wealthW: 34, autonomyW: 33, meaningW: 33 });
-      return;
-    }
-    const w = Math.round((wam.wealthW / sum) * 100);
-    const a = Math.round((wam.autonomyW / sum) * 100);
-    const m = Math.max(0, 100 - w - a);
-    setWam({ wealthW: w, autonomyW: a, meaningW: m });
+  function adjustWamPoint(
+    key: "wealthPoints" | "autonomyPoints" | "meaningPoints",
+    delta: 1 | -1,
+  ) {
+    setWamPoints((prev) => {
+      const current = prev[key];
+      const nextValue = current + delta;
+      const used = prev.wealthPoints + prev.autonomyPoints + prev.meaningPoints;
+      if (nextValue < 0 || nextValue > WAM_TOTAL_POINTS) return prev;
+      if (delta === 1 && used >= WAM_TOTAL_POINTS) return prev;
+      return { ...prev, [key]: nextValue };
+    });
   }
 
   function currentPayload(): Record<string, unknown> {
     if (currentLayer === "riasec") return riasecAnswers;
     if (currentLayer === "bigfive") return bigFiveAnswers;
-    if (currentLayer === "values_wam") {
-      return { workValues, wamWeights: wam };
+    if (currentLayer === "work_values") return workValues;
+    if (currentLayer === "wam") {
+      return {
+        wamPoints,
+        wamWeights: {
+          wealthW: wamPoints.wealthPoints * 10,
+          autonomyW: wamPoints.autonomyPoints * 10,
+          meaningW: wamPoints.meaningPoints * 10,
+        },
+      };
     }
     if (currentLayer === "adaptability") return readinessAnswers;
     return academics;
@@ -109,8 +193,13 @@ function AssessmentSessionContent() {
     if (currentLayer === "bigfive") {
       return BIG_FIVE_ITEMS.every((i) => typeof bigFiveAnswers[i.id] === "number");
     }
-    if (currentLayer === "values_wam") {
-      return wamTotal === 100;
+    if (currentLayer === "work_values") {
+      return WORK_VALUES_ITEMS.every(
+        (i) => typeof workValues[i.key] === "number",
+      );
+    }
+    if (currentLayer === "wam") {
+      return usedWamPoints === WAM_TOTAL_POINTS;
     }
     if (currentLayer === "adaptability") {
       return READINESS_ITEMS.every(
@@ -193,13 +282,13 @@ function AssessmentSessionContent() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Badge tone="primary">{LAYER_TITLES[currentLayer]}</Badge>
           <span className="font-mono text-xs text-ink-muted tabular-nums">
-            Langkah {stepIdx + 1} dari 5
+            Langkah {stepIdx + 1} dari {LAYER_ORDER.length}
           </span>
         </div>
         <div className="h-2 w-full overflow-hidden rounded-full bg-border-subtle">
           <div
             className="h-full rounded-full bg-primary transition-all"
-            style={{ width: `${((stepIdx + 1) / 5) * 100}%` }}
+            style={{ width: `${((stepIdx + 1) / LAYER_ORDER.length) * 100}%` }}
           />
         </div>
       </div>
@@ -330,143 +419,147 @@ function AssessmentSessionContent() {
           </div>
         )}
 
-        {currentLayer === "values_wam" && (
-          <div className="space-y-8">
-            <div className="space-y-4">
+        {currentLayer === "work_values" && (
+          <MultipleChoiceSection
+            heading="Nilai kerja apa yang paling penting buatmu?"
+            description="Pilih satu kalimat yang paling menggambarkan kebutuhanmu di tempat kerja nanti. Tidak ada jawaban benar atau salah."
+            questions={WORK_VALUES_ITEMS}
+            answers={workValues}
+            onSelect={(key, score) =>
+              setWorkValues((prev) => ({ ...prev, [key]: score }))
+            }
+          />
+        )}
+
+        {currentLayer === "wam" && (
+          <div className="space-y-6">
+            <div className="space-y-2">
               <h2 className="font-display text-lg font-semibold text-ink">
-                Seberapa penting 6 nilai kerja ini? (1–5)
+                Bagikan 10 poin ke 3 prioritas tujuan kariermu
               </h2>
-              <div className="divide-y divide-border-subtle">
-                {WORK_VALUES_ITEMS.map((item) => (
-                  <div
-                    key={item.key}
-                    className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
-                  >
-                    <div>
-                      <p className="text-sm font-semibold text-ink">{item.labelId}</p>
-                      <p className="text-xs text-ink-muted">{item.descriptionId}</p>
-                    </div>
-                    <div className="flex gap-1.5">
-                      {[1, 2, 3, 4, 5].map((val) => (
-                        <button
-                          key={val}
-                          type="button"
-                          onClick={() =>
-                            setWorkValues((p) => ({ ...p, [item.key]: val }))
-                          }
-                          className={`h-11 w-11 rounded-[10px] border font-mono text-sm font-medium ${
-                            workValues[item.key] === val
-                              ? "border-primary bg-primary text-on-primary"
-                              : "border-border-strong bg-surface text-ink"
-                          }`}
-                        >
-                          {val}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <p className="text-sm leading-relaxed text-ink-muted">
+                Dalam dunia kerja, jarang ada jalur yang sekaligus memberi gaji
+                tertinggi, kebebasan penuh, dan dampak sosial maksimal sejak hari
+                pertama. Bayangkan kamu punya <strong>10 poin</strong> untuk
+                dibagikan sesuai hal yang paling kamu utamakan sekarang (1 poin =
+                10%). Semua harus terbagi habis sebelum lanjut.
+              </p>
             </div>
 
-            <div className="space-y-4 border-t border-border-subtle pt-6">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-display text-lg font-semibold text-ink">
-                  Kompromi Tujuan: Wealth–Autonomy–Meaning
-                </h2>
-                <span
-                  className={`font-mono text-sm font-semibold tabular-nums ${
-                    wamTotal === 100 ? "text-success" : "text-danger"
-                  }`}
-                >
-                  Total: {wamTotal}% / 100%
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-border-subtle bg-canvas p-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge tone={remainingWamPoints === 0 ? "success" : "warm"}>
+                  Terpakai: {usedWamPoints} / {WAM_TOTAL_POINTS} poin
+                </Badge>
+                <span className="text-sm text-ink-muted">
+                  {remainingWamPoints === 0
+                    ? "Semua poin sudah terbagi."
+                    : `Sisa ${remainingWamPoints} poin lagi`}
                 </span>
               </div>
-              <p className="text-xs text-ink-muted">
-                Total bobot wajib tepat 100%. Kamu tetap bisa menyimulasikan
-                perubahannya nanti di Mode Simulasi tanpa menimpa jawaban ini.
-              </p>
-
-              {(
-                [
-                  ["wealthW", "Wealth — Penghasilan & Kapital Karier"],
-                  ["autonomyW", "Autonomy — Kebebasan Cara & Waktu Kerja"],
-                  ["meaningW", "Meaning — Dampak & Makna Sosial"],
-                ] as const
-              ).map(([key, label]) => (
-                <div key={key} className="space-y-1.5">
-                  <div className="flex justify-between text-sm">
-                    <label htmlFor={key} className="font-medium text-ink">
-                      {label}
-                    </label>
-                    <span className="font-mono text-ink tabular-nums">
-                      {wam[key]}%
-                    </span>
-                  </div>
-                  <input
-                    id={key}
-                    type="range"
-                    min={0}
-                    max={100}
-                    value={wam[key]}
-                    onChange={(e) =>
-                      setWam((p) => ({ ...p, [key]: Number(e.target.value) }))
-                    }
-                    className="h-3 w-full cursor-pointer accent-primary"
-                  />
-                </div>
-              ))}
-
-              {wamTotal !== 100 ? (
+              {usedWamPoints > 0 ? (
                 <button
                   type="button"
-                  onClick={normalizeWam}
-                  className="petarah-btn-secondary"
+                  onClick={() =>
+                    setWamPoints({
+                      wealthPoints: 0,
+                      autonomyPoints: 0,
+                      meaningPoints: 0,
+                    })
+                  }
+                  className="text-xs font-semibold text-primary underline"
                 >
-                  Normalkan ke 100%
+                  Reset poin
                 </button>
               ) : null}
+            </div>
+
+            <div className="space-y-4">
+              {WAM_DIMENSIONS.map((dim) => {
+                const points = wamPoints[dim.pointsKey];
+                const canAdd = remainingWamPoints > 0 && points < WAM_TOTAL_POINTS;
+                const canSub = points > 0;
+                return (
+                  <div
+                    key={dim.key}
+                    className="space-y-3 rounded-[12px] border border-border-subtle bg-canvas/60 p-4"
+                  >
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                      <div className="space-y-1">
+                        <h3 className="font-display text-base font-semibold text-ink">
+                          {dim.titleId}{" "}
+                          <span className="font-sans text-xs font-normal text-ink-muted">
+                            ({dim.englishTerm})
+                          </span>
+                        </h3>
+                        <p className="text-sm text-ink-muted">{dim.descriptionId}</p>
+                      </div>
+
+                      <div className="flex shrink-0 items-center gap-2">
+                        <button
+                          type="button"
+                          aria-label={`Kurangi poin ${dim.titleId}`}
+                          disabled={!canSub}
+                          onClick={() => adjustWamPoint(dim.pointsKey, -1)}
+                          className="inline-flex h-11 w-11 items-center justify-center rounded-[10px] border border-border-strong bg-surface font-mono text-lg font-semibold text-ink hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                          −
+                        </button>
+                        <div className="min-w-[82px] text-center">
+                          <p className="font-mono text-base font-semibold text-ink tabular-nums">
+                            {points} poin
+                          </p>
+                          <p className="font-mono text-[11px] text-ink-muted tabular-nums">
+                            {points * 10}%
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          aria-label={`Tambah poin ${dim.titleId}`}
+                          disabled={!canAdd}
+                          onClick={() => adjustWamPoint(dim.pointsKey, 1)}
+                          className="inline-flex h-11 w-11 items-center justify-center rounded-[10px] border border-border-strong bg-surface font-mono text-lg font-semibold text-ink hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+
+                    <div
+                      className="grid grid-cols-10 gap-1"
+                      aria-hidden="true"
+                    >
+                      {Array.from({ length: WAM_TOTAL_POINTS }).map((_, idx) => (
+                        <span
+                          key={idx}
+                          className={`h-2 rounded-full ${
+                            idx < points ? "bg-primary" : "bg-border-subtle"
+                          }`}
+                        />
+                      ))}
+                    </div>
+
+                    <div className="space-y-1 text-xs leading-relaxed text-ink-muted">
+                      <p>{dim.examplesId}</p>
+                      <p className="text-ink">{dim.tradeOffId}</p>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}
 
         {currentLayer === "academics" && (
-          <div className="space-y-4">
-            <h2 className="font-display text-lg font-semibold text-ink">
-              Penilaian diri kekuatan akademik &amp; praktik (1–5)
-            </h2>
-            <div className="divide-y divide-border-subtle">
-              {ACADEMIC_CLUSTER_ITEMS.map((item) => (
-                <div
-                  key={item.key}
-                  className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
-                >
-                  <div>
-                    <p className="text-sm font-semibold text-ink">{item.labelId}</p>
-                    <p className="text-xs text-ink-muted">{item.examplesId}</p>
-                  </div>
-                  <div className="flex gap-1.5">
-                    {[1, 2, 3, 4, 5].map((val) => (
-                      <button
-                        key={val}
-                        type="button"
-                        onClick={() =>
-                          setAcademics((p) => ({ ...p, [item.key]: val }))
-                        }
-                        className={`h-11 w-11 rounded-[10px] border font-mono text-sm font-medium ${
-                          academics[item.key] === val
-                            ? "border-primary bg-primary text-on-primary"
-                            : "border-border-strong bg-surface text-ink"
-                        }`}
-                      >
-                        {val}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          <MultipleChoiceSection
+            heading="Bagaimana pengalaman belajar & praktikmu di 5 bidang ini?"
+            description="Pilih pernyataan yang paling dekat dengan kondisimu sekarang. Ini bukan tes IQ dan tidak ada nilai lulus atau gagal."
+            questions={ACADEMIC_CLUSTER_ITEMS}
+            answers={academics}
+            onSelect={(key, score) =>
+              setAcademics((prev) => ({ ...prev, [key]: score }))
+            }
+          />
         )}
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-5">

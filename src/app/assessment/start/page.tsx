@@ -45,7 +45,7 @@ export default function AssessmentStartPage() {
         <div className="space-y-2">
           <Badge tone="info">Langkah 2 · Batasan Non-Klinis</Badge>
           <h1 className="font-display text-2xl font-bold text-ink sm:text-3xl">
-            Sebelum Memulai Asesmen 5 Lapisan
+            Sebelum Memulai Asesmen 6 Langkah
           </h1>
           <p className="text-sm leading-relaxed text-ink-muted">
             Estimasi waktu pengisian sekitar <strong>5–7 menit</strong>. Setiap
@@ -59,9 +59,10 @@ export default function AssessmentStartPage() {
           <ol className="list-decimal space-y-1 pl-5">
             <li>Minat vokasional (18 butir RIASEC)</li>
             <li>Gaya kerja &amp; kepribadian (15 butir Big Five)</li>
-            <li>Nilai kerja &amp; prioritas Wealth–Autonomy–Meaning</li>
+            <li>Nilai kerja (6 soal pilihan ganda deskriptif)</li>
+            <li>Prioritas tujuan karier (pembagian 10 poin W-A-M)</li>
             <li>Kesiapan eksplorasi karier (6 butir orisinal, di luar bobot skor)</li>
-            <li>Kekuatan klaster akademik &amp; praktik</li>
+            <li>Kekuatan klaster akademik &amp; praktik (5 soal pilihan ganda)</li>
           </ol>
         </div>
 

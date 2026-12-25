@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState } from "react";
-import { Bookmark, Download, Lock, SlidersHorizontal } from "lucide-react";
+import { Bookmark, Download, Lock } from "lucide-react";
 import { Badge, ScoreBar } from "@/components/ui/primitives";
 import { formatIdr } from "@/lib/config";
 
@@ -79,11 +79,6 @@ function ResultsContent() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [unlockBusy, setUnlockBusy] = useState(false);
-
-  const [simWam, setSimWam] = useState({ wealth: 40, autonomy: 30, meaning: 30 });
-  const [simResults, setSimResults] = useState<
-    Array<{ rank: number; program_name_id: string; occupation_title_id: string; total_score: number }> | null
-  >(null);
 
   const refreshPortfolio = useCallback(async () => {
     try {
@@ -188,38 +183,6 @@ function ResultsContent() {
     }
   }
 
-  async function runSimulation() {
-    if (simWam.wealth + simWam.autonomy + simWam.meaning !== 100) return;
-    setActionError(null);
-    try {
-      const res = await fetch(`/api/v1/recommendations/${sessionId}/simulate`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          wealth_w: simWam.wealth,
-          autonomy_w: simWam.autonomy,
-          meaning_w: simWam.meaning,
-        }),
-      });
-      const json = (await res.json()) as {
-        detail?: string;
-        items?: Array<{
-          rank: number;
-          program_name_id: string;
-          occupation_title_id: string;
-          total_score: number;
-        }>;
-      };
-      if (!res.ok || !json.items) {
-        setActionError(json.detail ?? "Gagal menjalankan simulasi What-If.");
-        return;
-      }
-      setSimResults(json.items);
-    } catch {
-      setActionError("Koneksi terganggu saat menjalankan simulasi.");
-    }
-  }
-
   if (loading) {
     return (
       <div className="mx-auto max-w-4xl space-y-4 px-4 py-12 sm:px-8">
@@ -244,10 +207,8 @@ function ResultsContent() {
     );
   }
 
-  const simSum = simWam.wealth + simWam.autonomy + simWam.meaning;
-
   return (
-    <div className="mx-auto max-w-[75rem] space-y-8 px-4 py-10 sm:px-8">
+    <div className="mx-auto max-w-4xl space-y-8 px-4 py-10 sm:px-8">
       <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
@@ -328,8 +289,7 @@ function ResultsContent() {
         </div>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        <div className="space-y-5 lg:col-span-8">
+      <div className="space-y-5">
           {data.items.map((item) => {
             const slotMeta = SLOT_BADGE[item.slot_type];
             if (data.is_hidden || item.hidden_by_objection) {
@@ -379,8 +339,7 @@ function ResultsContent() {
                     </p>
                     <p className="text-xs text-ink-muted">
                       Sekali bayar {formatIdr(49_000)} — tanpa langganan — untuk
-                      membuka rincian skor, perisai P1–P4, simulasi What-If, dan
-                      PDF keluarga.
+                      membuka rincian skor, perisai P1–P4, dan PDF keluarga.
                     </p>
                   </div>
                   <button
@@ -488,104 +447,6 @@ function ResultsContent() {
               </article>
             );
           })}
-        </div>
-
-        {/* Right Sidebar: Non-destructive What-If W-A-M Simulator */}
-        <aside className="space-y-5 lg:col-span-4">
-          <div className="petarah-card space-y-4 p-6 lg:sticky lg:top-24">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <SlidersHorizontal className="h-4 w-4 text-primary" />
-                <h2 className="font-display text-lg font-semibold text-ink">
-                  Simulasi What-If
-                </h2>
-              </div>
-              <Badge tone="info">Mode Simulasi</Badge>
-            </div>
-            <p className="text-xs text-ink-muted">
-              Ubah prioritas Wealth–Autonomy–Meaning untuk melihat pergeseran
-              urutan tanpa menimpa jawaban aslimu.
-            </p>
-
-            {(
-              [
-                ["wealth", "Wealth"],
-                ["autonomy", "Autonomy"],
-                ["meaning", "Meaning"],
-              ] as const
-            ).map(([k, lbl]) => (
-              <div key={k} className="space-y-1">
-                <div className="flex justify-between text-xs font-medium">
-                  <span className="text-ink">{lbl}</span>
-                  <span className="font-mono text-ink tabular-nums">{simWam[k]}%</span>
-                </div>
-                <input
-                  type="range"
-                  min={0}
-                  max={100}
-                  disabled={!data.is_paid || data.is_hidden}
-                  value={simWam[k]}
-                  onChange={(e) =>
-                    setSimWam((p) => ({ ...p, [k]: Number(e.target.value) }))
-                  }
-                  className="h-2.5 w-full accent-primary disabled:opacity-40"
-                />
-              </div>
-            ))}
-
-            <p
-              className={`font-mono text-xs tabular-nums ${
-                simSum === 100 ? "text-success" : "text-danger"
-              }`}
-            >
-              Total: {simSum}% / 100%
-            </p>
-
-            {data.is_hidden ? (
-              <p className="rounded-[10px] border border-border-subtle bg-canvas p-3 text-xs text-ink-muted">
-                Simulasi otomatis dinonaktifkan karena skor otomatis sedang
-                disembunyikan sesuai permintaan keberatan Anda.
-              </p>
-            ) : data.is_paid ? (
-              <button
-                type="button"
-                disabled={simSum !== 100}
-                onClick={runSimulation}
-                className="petarah-btn-secondary w-full"
-              >
-                Jalankan Simulasi
-              </button>
-            ) : (
-              <button
-                type="button"
-                disabled={unlockBusy}
-                onClick={mockUnlockCheckout}
-                className="petarah-btn-primary w-full"
-              >
-                Buka Simulasi ({formatIdr(49_000)})
-              </button>
-            )}
-
-            {simResults ? (
-              <div className="space-y-2 border-t border-border-subtle pt-4">
-                <p className="text-xs font-semibold text-ink">Hasil Simulasi:</p>
-                {simResults.map((row) => (
-                  <div
-                    key={`${row.rank}-${row.program_name_id}`}
-                    className="flex justify-between gap-2 text-xs"
-                  >
-                    <span className="text-ink-muted">
-                      #{row.rank} {row.program_name_id}
-                    </span>
-                    <span className="font-mono text-ink tabular-nums">
-                      {row.total_score.toFixed(2)}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            ) : null}
-          </div>
-        </aside>
       </div>
     </div>
   );

@@ -159,7 +159,7 @@ paths:
       security: [{ cookieAuth: [] }]
       parameters:
         - { name: sessionId, in: path, required: true, schema: { type: string, format: uuid } }
-        - { name: layer, in: path, required: true, schema: { type: string, enum: [riasec, bigfive, values_wam, adaptability, academics] } }
+        - { name: layer, in: path, required: true, schema: { type: string, enum: [riasec, bigfive, work_values, wam, values_wam, adaptability, academics] } }
       requestBody:
         required: true
         content:
@@ -261,30 +261,6 @@ paths:
           $ref: "#/components/responses/ProblemError"
         "404":
           $ref: "#/components/responses/ProblemError"
-  /recommendations/{sessionId}/simulate:
-    post:
-      summary: Non-destructive What-If W-A-M simulation (PAID only)
-      security: [{ cookieAuth: [] }]
-      parameters:
-        - { name: sessionId, in: path, required: true, schema: { type: string, format: uuid } }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [wealth_w, autonomy_w, meaning_w]
-              properties:
-                wealth_w: { type: integer, minimum: 0, maximum: 100 }
-                autonomy_w: { type: integer, minimum: 0, maximum: 100 }
-                meaning_w: { type: integer, minimum: 0, maximum: 100 }
-      responses:
-        "200":
-          description: Simulated ordering and deltas
-        "400":
-          description: Weights do not sum to 100
-        "402":
-          description: Unlock required
   /orders:
     post:
       summary: Create QRIS/VA one-time unlock order

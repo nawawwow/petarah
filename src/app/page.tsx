@@ -151,9 +151,8 @@ export default function HomePage() {
                 Selalu menghasilkan <strong>2 Jalur Utama</strong>,{" "}
                 <strong>2 Alternatif Terkait</strong>, dan{" "}
                 <strong>1 Eksplorasi Anti-Bias</strong> (di luar 10 jurusan
-                terpopuler), lengkap dengan simulasi{" "}
-                <span className="font-mono text-xs text-ink">What-If</span>{" "}
-                (Wealth–Autonomy–Meaning) dan PDF ringkas ≤ 4 halaman A4 untuk
+                terpopuler), lengkap dengan misi Uji Realitas
+                (Explore–Experience–Think) dan PDF ringkas ≤ 4 halaman A4 untuk
                 diskusi keluarga.
               </p>
             </div>
@@ -180,7 +179,7 @@ export default function HomePage() {
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 text-success shrink-0" />
-                Simulasi What-If &amp; misi Uji Realitas
+                Papan misi Uji Realitas (Explore–Experience–Think)
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 text-success shrink-0" />

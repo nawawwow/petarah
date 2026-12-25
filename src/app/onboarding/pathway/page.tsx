@@ -222,7 +222,7 @@ export default function OnboardingPathwayPage() {
           </ul>
 
           <Link href="/assessment/start" className="petarah-btn-primary">
-            Lanjut ke Asesmen 5 Lapisan
+            Lanjut ke Asesmen 6 Langkah
           </Link>
         </section>
       ) : null}

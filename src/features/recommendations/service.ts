@@ -86,16 +86,34 @@ export async function buildStudentProfileFromDb(
 
   const riasecRaw = (session.riasecJson?.answers ?? {}) as Record<string, number>;
   const bigFiveRaw = (session.bigfiveJson?.answers ?? {}) as Record<string, number>;
-  const valuesPayload = (session.valuesWamJson?.answers ?? {}) as {
+  const legacyValuesPayload = (session.valuesWamJson?.answers ?? {}) as {
     workValues?: Record<string, number>;
     wamWeights?: WamWeights;
   };
+  const workValuesAnswers = (session.workValuesJson?.answers ??
+    legacyValuesPayload.workValues ??
+    {}) as Record<string, number>;
+  const wamPayload = (session.wamJson?.answers ?? {}) as {
+    wamWeights?: WamWeights;
+    wamPoints?: { wealthPoints: number; autonomyPoints: number; meaningPoints: number };
+  };
+  const resolvedWamWeights: WamWeights | undefined = wamPayload.wamPoints
+    ? {
+        wealthW: wamPayload.wamPoints.wealthPoints * 10,
+        autonomyW: wamPayload.wamPoints.autonomyPoints * 10,
+        meaningW: wamPayload.wamPoints.meaningPoints * 10,
+      }
+    : (wamPayload.wamWeights ?? legacyValuesPayload.wamWeights);
+
   const academicsRaw = (session.academicsJson?.answers ?? {}) as Record<
     string,
     number
   >;
 
-  const { workValues, wamWeights } = aggregateWorkValuesAndWam(valuesPayload);
+  const { workValues, wamWeights } = aggregateWorkValuesAndWam({
+    workValues: workValuesAnswers,
+    wamWeights: resolvedWamWeights,
+  });
 
   const profile: StudentProfile = {
     pathwayStatus: admission.pathwayStatus,
