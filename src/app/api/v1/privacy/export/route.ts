@@ -78,7 +78,7 @@ export async function GET() {
     const payload = {
       exported_at: new Date().toISOString(),
       ticket_code: ticketCode,
-      legal_basis: "UU No. 27 Tahun 2022 (UU PDP) Pasal 16",
+      legal_basis: "Permintaan Akses & Portabilitas Data Pribadi",
       account: {
         id: user.id,
         email: decryptField(user.emailEncrypted, env.PII_ENCRYPTION_KEY),

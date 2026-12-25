@@ -104,7 +104,7 @@ export default function RegisterPage() {
     <div className="mx-auto max-w-lg px-4 py-12 sm:px-8">
       <div className="petarah-card space-y-6 p-6 sm:p-8">
         <div className="space-y-2">
-          <Badge tone="primary">Verifikasi Usia 18+ · UU PDP Pasal 20</Badge>
+          <Badge tone="primary">Verifikasi Usia 18+ &amp; Persetujuan Data</Badge>
           <h1 className="font-display text-2xl font-bold text-ink">
             {step === "register"
               ? "Buat Akun Petarah"
@@ -174,7 +174,7 @@ export default function RegisterPage() {
                 Saya berusia ≥ 18 tahun dan menyetujui pemrosesan data pribadi
                 untuk keperluan asesmen karier sesuai{" "}
                 <Link href="/privacy" className="text-primary underline">
-                  Kebijakan Privasi (UU PDP Pasal 20)
+                  Kebijakan Privasi
                 </Link>
                 .
               </span>

@@ -6,7 +6,7 @@ export default function PrivacyPolicyPage() {
   return (
     <div className="mx-auto max-w-[60rem] space-y-8 px-4 py-12 sm:px-8">
       <header className="space-y-3">
-        <Badge tone="info">UU PDP No. 27 Tahun 2022 &amp; UU No. 23 Tahun 2022</Badge>
+        <Badge tone="info">Perlindungan Data &amp; Batasan Non-Klinis</Badge>
         <h1 className="font-display text-3xl font-bold text-ink">
           Ringkasan Privasi &amp; Batasan Non-Klinis
         </h1>
@@ -23,7 +23,7 @@ export default function PrivacyPolicyPage() {
             Batas Usia Ketat (18+)
           </h2>
           <p className="mt-1">
-            Pada Fase 1, Petarah hanya menerima pengguna berusia 18 tahun ke
+            Saat ini, Petarah hanya menerima pengguna berusia 18 tahun ke
             atas (dihitung menurut tanggal server WIB). Pengunjung di bawah 18
             tahun tidak dibuatkan akun, dan tanggal lahir maupun jawabannya
             tidak disimpan sama sekali.
@@ -44,7 +44,7 @@ export default function PrivacyPolicyPage() {
 
         <div className="border-t border-border-subtle pt-4">
           <h2 className="font-display text-lg font-semibold text-ink">
-            Hak Anda (Pasal 10 &amp; Pasal 16)
+            Hak Privasi Anda
           </h2>
           <p className="mt-1">
             Anda dapat mengajukan keberatan terhadap pemrofilan otomatis,

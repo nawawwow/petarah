@@ -37,7 +37,7 @@ export async function POST() {
         status: "DELETING",
         sla_business_days: APP_CONFIG.erasureSlaBusinessDays,
         message:
-          "Akun telah dikunci dan seluruh sesi dicabut. Data pribadi dijadwalkan dihapus permanen maksimal 7 hari kerja sesuai UU PDP Pasal 16.",
+          "Akun telah dikunci dan seluruh sesi dicabut. Data pribadi dijadwalkan dihapus permanen maksimal 7 hari kerja.",
       },
       { status: 202 },
     );

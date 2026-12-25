@@ -319,7 +319,7 @@ function ResultsContent() {
 
       {data.is_hidden ? (
         <div className="petarah-card space-y-2 p-6">
-          <Badge tone="info">UU PDP Pasal 10 Aktif</Badge>
+          <Badge tone="info">Skor Otomatis Disembunyikan</Badge>
           <p className="text-sm text-ink-muted">
             Skor otomatis disembunyikan sesuai permintaan keberatan pemrofilan
             otomatis Anda. Anda tetap dapat membaca rumus terbuka di{" "}
@@ -342,11 +342,12 @@ function ResultsContent() {
                     <Badge tone="neutral">
                       #{item.rank} · {slotMeta.label}
                     </Badge>
-                    <Badge tone="info">Disembunyikan (Pasal 10)</Badge>
+                    <Badge tone="info">Disembunyikan</Badge>
                   </div>
                   <p className="text-sm text-ink-muted">
-                    Skor otomatis disembunyikan sesuai keberatan UU PDP Pasal
-                    10. Anda tetap dapat membaca rumus terbuka di{" "}
+                    Skor otomatis disembunyikan sesuai permintaan keberatan
+                    pemrofilan otomatis Anda. Anda tetap dapat membaca rumus
+                    terbuka di{" "}
                     <Link
                       href="/methodology"
                       className="font-semibold text-primary underline"
@@ -546,7 +547,7 @@ function ResultsContent() {
             {data.is_hidden ? (
               <p className="rounded-[10px] border border-border-subtle bg-canvas p-3 text-xs text-ink-muted">
                 Simulasi otomatis dinonaktifkan karena skor otomatis sedang
-                disembunyikan sesuai keberatan UU PDP Pasal 10.
+                disembunyikan sesuai permintaan keberatan Anda.
               </p>
             ) : data.is_paid ? (
               <button
