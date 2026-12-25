@@ -386,4 +386,25 @@ describe("scorePathways", () => {
     const allowedCodes = new Set(["O1::P1", "O2::P2", "O3::P3", "O4::P4", "O5::P5"]);
     expect(result.items.every((item) => allowedCodes.has(item.pathwayCode))).toBe(true);
   });
+
+  it("prefers distinct study programs in PRIMARY_FIT when top occupations share a program", () => {
+    const sharedCrosswalk = [
+      { occupationId: "o1", studyProgramId: "p1", relevanceWeight: 1 },
+      { occupationId: "o2", studyProgramId: "p1", relevanceWeight: 1 },
+      { occupationId: "o2", studyProgramId: "p2", relevanceWeight: 0.9 },
+      { occupationId: "o3", studyProgramId: "p3", relevanceWeight: 1 },
+      { occupationId: "o4", studyProgramId: "p4", relevanceWeight: 1 },
+      { occupationId: "o5", studyProgramId: "p5", relevanceWeight: 1 },
+    ];
+    const result = scorePathways(baseProfile, occupations, studyPrograms, {
+      scoringVersion: "2.0.0",
+      crosswalk: sharedCrosswalk,
+    });
+    expect(result.items[0].slotType).toBe("PRIMARY_FIT");
+    expect(result.items[1].slotType).toBe("PRIMARY_FIT");
+    expect(result.items[0].studyProgram.id).not.toBe(
+      result.items[1].studyProgram.id,
+    );
+    expect(new Set(result.items.map((i) => i.studyProgram.id)).size).toBe(5);
+  });
 });
